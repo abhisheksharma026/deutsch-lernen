@@ -2,7 +2,7 @@
    Article colours follow the common textbook convention: der blue, die red, das green.
    Light and dark themes come from light-dark(); data-theme on <html> can force either one.
    Sections: base, header and cast, index level map, batch toolbar, word cards, story, responsive. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--card:light-dark(#ffffff,#1a1d24);--ink:light-dark(#16181d,#eef0f4);--soft:light-dark(#434957,#a3a9b6);--line:light-dark(#e3e5ea,#2c3039);--der:light-dark(#1f5fd6,#6f9dff);--die:light-dark(#d62839,#ff6f7c);--das:light-dark(#14935a,#48cf8c);--oth:light-dark(#4a5263,#aab2c2);--band:light-dark(rgb(222 228 238 / .45),rgb(32 36 46 / .62));--crema:light-dark(rgb(214 168 118 / .30),rgb(176 116 64 / .30));--coffee:light-dark(rgb(146 88 46 / .40),rgb(122 72 36 / .50));--stream:light-dark(#8a5a33,#b07a4a);--amber:light-dark(#c98500,#f0b429)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--card:light-dark(#ffffff,#1a1d24);--ink:light-dark(#16181d,#eef0f4);--soft:light-dark(#434957,#a3a9b6);--line:light-dark(#e3e5ea,#2c3039);--der:light-dark(#1f5fd6,#6f9dff);--die:light-dark(#d62839,#ff6f7c);--das:light-dark(#14935a,#48cf8c);--oth:light-dark(#4a5263,#aab2c2);--band:light-dark(rgb(222 228 238 / .45),rgb(32 36 46 / .62));--crema:light-dark(rgb(214 168 118 / .30),rgb(176 116 64 / .30));--coffee:light-dark(rgb(146 88 46 / .40),rgb(122 72 36 / .50));--stream:light-dark(#8a5a33,#b07a4a);--amber:light-dark(#c98500,#f0b429);--belly:light-dark(#d8d2a4,#bdc79a);--hide:light-dark(#102b19,#07170e)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -31,28 +31,120 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 /* index: level map, see assets/js/journey.js */
 .map{position:relative;list-style:none;margin:12px 0 0;padding:0}
 .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.map .road{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
-.map .done{fill:var(--track)}
+.map .body-lit{stop-color:color-mix(in srgb,var(--track) 34%,#9cca68)}
+.map .body-mid{stop-color:color-mix(in srgb,var(--track) 24%,#1d5b2c)}
+.map .body-deep{stop-color:color-mix(in srgb,var(--track) 7%,#020b06)}
+.map .back-lit{stop-color:color-mix(in srgb,var(--track) 25%,var(--hide))}
+.map .back-deep{stop-color:color-mix(in srgb,var(--track) 5%,#000402)}
+.map .head-top-hot{stop-color:color-mix(in srgb,var(--track) 28%,#d7e6a8)}
+.map .head-top-mid{stop-color:color-mix(in srgb,var(--track) 18%,#52783d)}
+.map .head-top-edge{stop-color:color-mix(in srgb,var(--track) 10%,#142516)}
+.map .jaw-lit{stop-color:color-mix(in srgb,var(--track) 64%,var(--hide))}
+.map .jaw-deep{stop-color:color-mix(in srgb,var(--track) 18%,var(--hide))}
+.map .horn-base{stop-color:color-mix(in srgb,var(--track) 62%,var(--hide))}
+.map .horn-tip{stop-color:color-mix(in srgb,var(--track) 32%,var(--belly))}
+.map .brow-lit{stop-color:color-mix(in srgb,var(--track) 44%,var(--belly));stop-opacity:.5}
+.map .brow-deep{stop-color:color-mix(in srgb,var(--track) 18%,var(--hide));stop-opacity:.82}
+.map .socket-deep{stop-color:color-mix(in srgb,#000 92%,var(--track))}
+.map .socket-edge{stop-color:color-mix(in srgb,var(--track) 8%,#10150f)}
+.map .fire-red{stop-color:#850500}.map .fire-orange{stop-color:#ff2900}.map .fire-gold{stop-color:#ffc000}.map .fire-white{stop-color:#fffef1}
+.map .road{stroke:color-mix(in srgb,var(--ink) 52%,transparent);stroke-width:1.45;stroke-linejoin:round}
+.map .belly{fill:color-mix(in srgb,var(--track) 22%,var(--belly));stroke:none;opacity:.94}
+.map .back{stroke:none;opacity:1}
+.map .sheen{fill:color-mix(in srgb,#efffe6 31%,transparent);stroke:none;opacity:.56}
+.map .shade{fill:color-mix(in srgb,#000302 82%,transparent);stroke:none}
+.map .done{fill:var(--track);opacity:.22}
+.map .spikes{fill:color-mix(in srgb,var(--track) 9%,#03150a);stroke:color-mix(in srgb,var(--ink) 53%,transparent);stroke-width:.9;stroke-linejoin:miter}
+.map .plate{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.3;stroke-linecap:round}
+.map .scale-marks{fill:none;stroke:color-mix(in srgb,#d9ffd0 31%,transparent);stroke-width:1;stroke-linecap:round;opacity:.68}
+.map .limb-body{fill:color-mix(in srgb,var(--track) 14%,#347c3e);stroke:color-mix(in srgb,var(--ink) 31%,transparent);stroke-width:.085;stroke-linejoin:round}
+.map .limb-far{opacity:.52}.map .limb-near{opacity:.96}
+.map .claws{fill:none;stroke:color-mix(in srgb,#f0dec0 72%,var(--ink));stroke-width:.09;stroke-linecap:round}
+.map .tail path{fill:color-mix(in srgb,var(--track) 14%,#286c37);stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:.3;stroke-linejoin:round}
+.map .head .skull{stroke:color-mix(in srgb,var(--ink) 62%,transparent);stroke-width:.085;stroke-linejoin:round}
+.map .head .top-plane{stroke:color-mix(in srgb,#e9ffd7 26%,transparent);stroke-width:.045;stroke-linejoin:round}
+.map .head .under{stroke:color-mix(in srgb,var(--track) 32%,var(--hide));stroke-width:.08;stroke-linejoin:round}
+.map .head .jaw-shadow{fill:color-mix(in srgb,var(--track) 12%,var(--hide));opacity:.7}
+.map .head .jaw-hinge{fill:color-mix(in srgb,var(--track) 24%,var(--hide));stroke:none;opacity:.72}
+.map .head .cheek{fill:color-mix(in srgb,var(--track) 13%,#172718);stroke:color-mix(in srgb,var(--ink) 47%,transparent);stroke-width:.06}
+.map .head .mouth{fill:color-mix(in srgb,var(--hide) 78%,var(--die));stroke:color-mix(in srgb,var(--track) 28%,var(--ink));stroke-width:.045;stroke-linejoin:round}
+.map .head .mane{fill:color-mix(in srgb,var(--track) 8%,#041309);stroke:color-mix(in srgb,var(--ink) 52%,transparent);stroke-width:.07;stroke-linejoin:round}
+.map .head .horn{stroke:none}
+.map .head .horn-root{fill:color-mix(in srgb,var(--track) 20%,var(--hide));stroke:none;opacity:.74}
+.map .head .face-detail,.map .head .tendons{fill:none;stroke:color-mix(in srgb,#d9ffd0 38%,transparent);stroke-width:.06;stroke-linecap:round}
+.map .head .tendons{stroke:color-mix(in srgb,var(--track) 28%,var(--hide));stroke-width:.05;opacity:.58}
+.map .head .jaw-ridge{fill:none;stroke:color-mix(in srgb,var(--track) 38%,var(--hide));stroke-width:.075;stroke-linecap:round;stroke-linejoin:round}
+.map .head .skull-scales{fill:none;stroke:color-mix(in srgb,#e2ffd7 36%,transparent);stroke-width:.045;stroke-linecap:round;opacity:.85}
+.map .head .snout-highlight{fill:none;stroke:color-mix(in srgb,var(--track) 48%,var(--belly));stroke-width:.065;stroke-linecap:round;opacity:.52}
+.map .head .whisk{fill:color-mix(in srgb,var(--track) 64%,var(--hide));stroke:none;opacity:.82;transform-box:fill-box;transform-origin:right center;animation:whisk 3.6s ease-in-out infinite}
+@keyframes whisk{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-3deg) scaleY(1.12)}}
+.map .head .teeth{fill:color-mix(in srgb,var(--belly) 68%,var(--ink));stroke:color-mix(in srgb,var(--hide) 54%,transparent);stroke-width:.025;stroke-linejoin:round}
+.map .head .gum{fill:color-mix(in srgb,var(--die) 16%,var(--hide));stroke:none;opacity:.9}
+.map .head .lower-gum{opacity:.76}
+.map .head .eye-socket{stroke:color-mix(in srgb,var(--ink) 47%,transparent);stroke-width:.05}
+.map .head .eye{fill:color-mix(in srgb,#ffb000 90%,var(--bg));stroke:color-mix(in srgb,var(--ink) 88%,transparent);stroke-width:.065;stroke-linejoin:round}
+.map .head .pupil{fill:color-mix(in srgb,#000 84%,var(--die));stroke:none}
+.map .head .brow{stroke:none;opacity:.72;filter:blur(.45px)}
+.map .head .nostril-rim{fill:color-mix(in srgb,var(--track) 10%,#33452e);stroke:color-mix(in srgb,#d7e8ba 34%,transparent);stroke-width:.045}
+.map .head .nose{fill:color-mix(in srgb,#000 82%,var(--track));stroke:color-mix(in srgb,var(--ink) 48%,transparent);stroke-width:.035}
+.map .fire path{stroke:none}
+.map .fire .flame-outer{opacity:1;transform-box:fill-box;transform-origin:right center;animation:flame-outer .82s cubic-bezier(.45,.05,.55,.95) infinite}
+.map .fire .flame-mid{opacity:1;transform-box:fill-box;transform-origin:right center;animation:flame-mid .58s ease-in-out infinite alternate}
+.map .fire .flame-core{fill:#fffef4;opacity:1}
+.map .fire .flame-tongue{fill:#ff2b00;opacity:.96;transform-box:fill-box;transform-origin:right bottom;animation:flame-tongue .42s ease-in-out infinite alternate}
+.map .fire .flame-tongue-b{animation-delay:-.31s;transform-origin:right top}
+.map .fire .embers{fill:#fff8bc}
+.map .fire .embers circle{transform-box:fill-box;transform-origin:center;animation:embers 1.25s ease-out infinite}
+.map .fire .embers circle:nth-child(2){animation-delay:-.46s}.map .fire .embers circle:nth-child(3){animation-delay:-.83s}
+@keyframes flame-outer{0%,100%{transform:scale(1,1) skewY(0)}33%{transform:scale(1.05,.9) skewY(2deg)}67%{transform:scale(.97,1.08) skewY(-2deg)}}
+@keyframes flame-mid{from{transform:scale(1.02,.92) translateY(.03px)}to{transform:scale(.97,1.08) translateY(-.03px)}}
+@keyframes flame-tongue{from{transform:rotate(-2deg) scaleY(.86);opacity:.5}to{transform:rotate(4deg) scaleY(1.13);opacity:.88}}
+@keyframes embers{0%{transform:translate(0,0) scale(.7);opacity:0}25%{opacity:.9}100%{transform:translate(-.28px,-.42px) scale(.2);opacity:0}}
+/* the dragon is alive: light runs down the spine while the head and whiskers move with its breath */
+.map .flow{fill:none;stroke:var(--track);stroke-width:64;stroke-linecap:round;opacity:.4;filter:blur(9px);animation:flow 4.2s linear infinite}
+@keyframes flow{from{stroke-dashoffset:0}to{stroke-dashoffset:calc(var(--d) * -1)}}
+.map .head .sway{transform-box:fill-box;transform-origin:right center;animation:sway 5.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}
+@media(prefers-reduced-motion:reduce){.map .flow,.map .head .sway,.map .head .whisk,.map .fire .flame-outer,.map .fire .flame-mid,.map .fire .flame-tongue,.map .fire .embers circle{animation:none}}
+.map{--shrine-wood:light-dark(#73431f,#9a6537);--shrine-dark:light-dark(#33231c,#171313);--shrine-plaster:light-dark(#e8dcc5,#71675b);--shrine-vermilion:light-dark(#9d3025,#cf5c4d);--shrine-stone:light-dark(#80766c,#69645e);--shrine-light:light-dark(#d68b12,#ffc24a)}
+.map .shrine-glow-core{stop-color:color-mix(in srgb,var(--shrine-light) 70%,#fff7c2);stop-opacity:.92}
+.map .shrine-glow-mid{stop-color:var(--shrine-light);stop-opacity:.42}
+.map .shrine-glow-edge{stop-color:var(--shrine-light);stop-opacity:0}
+.map .shrine-light-hot{stop-color:color-mix(in srgb,var(--shrine-light) 35%,#fffbd9)}
+.map .shrine-light-warm{stop-color:color-mix(in srgb,var(--shrine-light) 84%,#b44818)}
+.map .shrine-aura{opacity:.55}
+.map .shrine-ground{fill:color-mix(in srgb,var(--shrine-dark) 48%,transparent)}
+.map .shrine-wall{fill:var(--shrine-plaster);stroke:color-mix(in srgb,var(--shrine-dark) 76%,transparent);stroke-width:.016}
+.map .shrine-sanctum{opacity:.94;stroke:color-mix(in srgb,var(--shrine-light) 66%,var(--shrine-dark));stroke-width:.015}
+.map .shrine-screen{fill:none;stroke:color-mix(in srgb,var(--shrine-dark) 78%,transparent);stroke-width:.012;stroke-linecap:square}
+.map .shrine-timber{fill:var(--shrine-wood);stroke:color-mix(in srgb,var(--shrine-dark) 76%,transparent);stroke-width:.01}
+.map .shrine-roof-shadow{fill:var(--shrine-dark);opacity:.84}
+.map .shrine-roof{fill:color-mix(in srgb,var(--shrine-dark) 83%,var(--shrine-vermilion));stroke:color-mix(in srgb,var(--ink) 56%,transparent);stroke-width:.018;stroke-linejoin:round}
+.map .shrine-ridge{fill:none;stroke:color-mix(in srgb,var(--shrine-vermilion) 70%,var(--shrine-dark));stroke-width:.038;stroke-linecap:round;stroke-linejoin:round}
+.map .shrine-step{fill:var(--shrine-stone);stroke:color-mix(in srgb,var(--shrine-dark) 52%,transparent);stroke-width:.012;stroke-linejoin:round}
+.map .shrine-torii-post,.map .shrine-torii-beam{fill:var(--shrine-vermilion);stroke:color-mix(in srgb,var(--shrine-dark) 72%,transparent);stroke-width:.012;stroke-linejoin:round}
+.map .shrine-lantern-post,.map .shrine-lantern-cap{fill:var(--shrine-dark)}
+.map .shrine-lantern-light{stroke:color-mix(in srgb,var(--shrine-dark) 74%,transparent);stroke-width:.01}
+.map .shrine-lantern-glow{transform-box:fill-box;transform-origin:center;animation:shrine-lantern 2.8s ease-in-out infinite alternate}
+.map .shrine-lantern:nth-of-type(even) .shrine-lantern-glow{animation-delay:-1.6s}
+@keyframes shrine-lantern{from{transform:scale(.88);opacity:.62}to{transform:scale(1.12);opacity:1}}
+@media(prefers-reduced-motion:reduce){.map .shrine-lantern-glow{animation:none}}
 .stop{--s:1;position:absolute;width:0;height:0;z-index:1}
 .stop:hover,.stop:focus-within{z-index:4}
 .node{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%}
-.node::before{content:"";position:absolute;left:50%;top:50%;width:calc(16px * var(--s));height:calc(16px * var(--s));box-sizing:border-box;border-radius:50%;border:2px solid var(--track);background:var(--bg);transform:translate(-50%,-50%);transition:transform .15s}
+.node::before{content:"";position:absolute;left:50%;top:50%;width:calc(16px * var(--s));height:calc(16px * var(--s));box-sizing:border-box;border-radius:50%;border:2px solid var(--track);background:var(--bg);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 30%,transparent);transform:translate(-50%,-50%);transition:transform .15s}
 a.node:hover::before{transform:translate(-50%,-50%) scale(1.3)}
 .node:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
 .stop[data-state=done] .node::before{background:var(--track);box-shadow:0 0 0 2.5px var(--bg)}
 .stop[data-state=current] .node::before{width:calc(20px * var(--s));height:calc(20px * var(--s));background:var(--track);box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px var(--track)}
 .stop[data-state=soon] .node::before{border-color:color-mix(in srgb,var(--track) 35%,transparent)}
-.stop[data-state=soon] .num{opacity:.6}
-.num{position:absolute;left:0;top:calc(12px + 6px * var(--s));transform:translateX(-50%);color:var(--soft);font:600 12px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
-.stop-tip{position:absolute;bottom:calc(14px + 6px * var(--s));left:0;transform:translateX(-50%);width:max-content;max-width:200px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font:500 13px/1.35 Figtree,sans-serif;text-align:center;opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
+.stop[data-state=soon] .num{color:var(--soft);border-color:color-mix(in srgb,var(--track) 55%,var(--line))}
+.num{position:absolute;z-index:2;left:var(--num-x,0);top:var(--num-y,0);min-width:16px;height:16px;padding:0 2px;border:1px solid var(--track);border-radius:999px;transform:translate(-50%,-50%);display:grid;place-items:center;background:var(--bg);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 24%,transparent);color:var(--ink);font:700 11px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.stop-tip{position:absolute;left:var(--tip-x,0);top:var(--tip-y,-44px);transform:translate(-50%,-50%);width:max-content;max-width:200px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font:500 13px/1.35 Figtree,sans-serif;text-align:var(--tip-align,center);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
 .stop-tip b{display:block;font-size:14px;font-weight:700}
 .stop-tip span{color:var(--soft)}
 .stop-tip .where{display:block;color:var(--track);font:700 12px/1.3 Figtree,sans-serif}
 .stop:hover .stop-tip,.stop:focus-within .stop-tip,.stop[data-state=current] .stop-tip{opacity:1;visibility:visible}
-.tip-left .stop-tip{transform:translateX(-14px);text-align:left}
-.tip-right .stop-tip{transform:translateX(calc(-100% + 14px));text-align:right}
-.side-right .stop-tip{bottom:auto;top:-20px;left:20px;transform:none;text-align:left}
-.side-left .stop-tip{bottom:auto;top:-20px;left:auto;right:20px;transform:none;text-align:right}
 .track h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .track h2 small{font-size:15px;font-weight:600;color:var(--soft)}
 .track .sub{color:var(--soft);margin:0 0 16px;font-size:15px;max-width:66ch}
@@ -136,3 +228,19 @@ footer p{margin:0 0 8px;max-width:80ch}
 .coffee{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .coffee canvas{position:absolute;inset:0;width:100%;height:100%}
 .coffee-probe{position:absolute;width:0;height:0;color:var(--crema);background:var(--coffee);border-top:0 solid var(--stream)}
+/* drawn dragon head: tonal planes rather than assembled outlined parts */
+.map .hd-skull{fill:color-mix(in srgb,var(--track) 40%,var(--hide));stroke:none}
+.map .hd-top{fill:color-mix(in srgb,#fff 15%,transparent);stroke:none}
+.map .hd-shadow{fill:color-mix(in srgb,#000 24%,transparent);stroke:none}
+.map .hd-jaw{fill:color-mix(in srgb,var(--track) 30%,var(--hide));stroke:none}
+.map .hd-jawdark{fill:color-mix(in srgb,#000 34%,transparent);stroke:none}
+.map .hd-mouth{fill:color-mix(in srgb,#2b1016 88%,var(--hide));stroke:none}
+.map .hd-tooth{fill:color-mix(in srgb,#fff 86%,var(--amber));stroke:none}
+.map .hd-horn{fill:color-mix(in srgb,#6d5b3c 62%,var(--hide));stroke:none}
+.map .hd-mane{fill:color-mix(in srgb,var(--track) 18%,#05100c);stroke:none}
+.map .hd-whisk{fill:color-mix(in srgb,var(--track) 42%,var(--hide));stroke:none}
+.map .hd-eye{fill:var(--amber);stroke:none}
+.map .hd-pupil{fill:#120d08;stroke:none}
+.map .hd-brow{fill:color-mix(in srgb,#000 26%,transparent);stroke:none}
+.map .hd-nostril{fill:color-mix(in srgb,#000 48%,transparent);stroke:none}
+.map .hd-scale{fill:none;stroke:color-mix(in srgb,#000 13%,transparent);stroke-width:.05}
