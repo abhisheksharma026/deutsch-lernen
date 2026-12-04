@@ -37,8 +37,25 @@ data/<batch>.js      words and story for one batch
 
 1. Create `data/<batch-id>.js` with its words, groups and story.
 2. Add a `<script>` tag for it in `index.html`.
+3. Run `node scripts/validate.js` and fix anything it reports.
+4. Run `node scripts/stamp.js` to refresh the cache-busting stamps.
 
 The index and the previous / next links pick it up automatically.
+CI runs steps 3 and 4 in `--check` form, so a pull request fails if either
+was skipped.
+
+## Cache busting
+
+There is no build step, so every local asset in `index.html` carries
+`?v=<hash of that file>`. `node scripts/stamp.js` recomputes those stamps;
+`node scripts/stamp.js --check` fails if any is stale.
+
+GitHub Pages revalidates `index.html` on each visit but lets assets sit in
+the browser cache long after a deploy. The stamps are what make a change to
+a stylesheet or a data file actually reach someone who already has the page
+open: the URL changes with the file, so exactly that one file is refetched
+and everything else stays cached. Run `stamp.js` after changing anything
+under `assets/` or `data/`.
 
 ## Credits
 
