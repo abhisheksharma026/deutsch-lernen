@@ -1,4 +1,6 @@
-// A1.1 Batch 4. Examples only use words from Batches 1-4, plus names, digits and obvious look-alikes (Bus, Bahn, Kurs, Pizza).
+// A1.1 Batch 4. Example sentences and stories only use words from Batches 1-4, plus names and digits.
+// nach is kept in its time sense (Viertel nach acht); the place sense is taught in Batch 8.
+// Bus, Kurs, Bahn and Pizza now appear only in tips and article scenes.
 A1.batches["a1-1-b4"] = {
   lead: "30 words to tell the time, name the days, and book (and survive) a Termin. Builds on Batch 3: the numbers you just learned now become clock times.",
   groups: [
@@ -12,7 +14,7 @@ A1.batches["a1-1-b4"] = {
   words: [
     { g: "clock", w: "Uhr", a: "die", pl: "die Uhren", ty: "noun", m: "Clock or watch. Also \"o'clock\".", de: "Es ist drei *Uhr*.", en: "It's three o'clock.", tip: "es ist = it is. Official times use 24 hours: 17 Uhr = 5 pm.", sc: "The <b>Queen</b>'s crown has a cuckoo clock built in. Every hour a little bird bursts out of the top of her head and screams the time at her guests." },
     { g: "clock", w: "Stunde", a: "die", pl: "die Stunden", ty: "noun", m: "Hour, as a length of time.", de: "Ich warte eine *Stunde*.", en: "I'm waiting for an hour.", tip: "Uhr = what time it is (drei Uhr). Stunde = how long something takes (drei Stunden).", sc: "The <b>Queen</b>'s bath lasts exactly one hour. She times it with an hourglass the size of a fridge, filled with glitter instead of sand." },
-    { g: "clock", w: "Minute", a: "die", pl: "die Minuten", ty: "noun", m: "Minute.", de: "Der Bus kommt in fünf *Minuten*.", en: "The bus comes in five minutes.", sc: "The <b>Queen</b> wants her egg boiled for exactly one minute. At 61 seconds she screams so loud the chef faints into the soup." },
+    { g: "clock", w: "Minute", a: "die", pl: "die Minuten", ty: "noun", m: "Minute.", de: "Der Termin ist in fünf *Minuten*.", en: "The appointment is in five minutes.", sc: "The <b>Queen</b> wants her egg boiled for exactly one minute. At 61 seconds she screams so loud the chef faints into the soup." },
     { g: "clock", w: "halb", ty: "time word", m: "Half. In time it means half an hour BEFORE the hour you say.", de: "Es ist *halb* drei.", en: "It's half past two. (2:30)", tip: "Big trap: halb drei = halfway to three = 2:30, not 3:30." },
     { g: "clock", w: "Viertel", a: "das", pl: "die Viertel", ty: "noun", m: "Quarter. Also a neighbourhood of a city.", de: "Es ist *Viertel* nach acht.", en: "It's quarter past eight.", tip: "nach = past / after, vor = to / before. Viertel vor acht = 7:45.", sc: "The <b>Big Fat Baby</b> cuts a pizza into four quarters, eats one, and sits on the other three. They stay warm for hours." },
     { g: "clock", w: "spät", ty: "adjective", m: "Late. In a question: what time is it?", de: "Wie *spät* ist es?", en: "What time is it? (literally: how late is it?)", tip: "Answer: Es ist drei Uhr. Also: Es ist spät = it's late." },
@@ -39,7 +41,7 @@ A1.batches["a1-1-b4"] = {
     { g: "little", w: "wie lange", ty: "question words", m: "How long (time).", de: "*Wie lange* dauert der Termin?", en: "How long does the appointment take?" },
     { g: "little", w: "um", ty: "preposition", m: "At, for clock times.", de: "Der Termin ist *um* zehn Uhr.", en: "The appointment is at ten o'clock." },
     { g: "little", w: "am", ty: "preposition", m: "On, for days and parts of the day.", de: "*Am* Montag habe ich einen Termin.", en: "On Monday I have an appointment.", tip: "am Montag, am Wochenende, am Abend. But: in der Nacht." },
-    { g: "little", w: "von ... bis", v: ["von", "bis"], ty: "prepositions", m: "From ... to / until.", de: "Der Deutschkurs ist *von* Montag *bis* Donnerstag.", en: "The German course is from Monday to Thursday.", tip: "bis alone works too: Bis morgen! = until tomorrow, see you tomorrow." }
+    { g: "little", w: "von ... bis", v: ["von", "bis"], ty: "prepositions", m: "From ... to / until.", de: "*Von* Montag *bis* Donnerstag habe ich Zeit.", en: "From Monday to Thursday I have time.", tip: "bis alone works too: Bis morgen! = until tomorrow, see you tomorrow." }
   ]
 };
 
@@ -48,7 +50,7 @@ A1.batches["a1-1-b4"].story = {
   intro: "Tom's registration isn't finished. He calls the Bürgeramt and, of course, gets Frau Schmidt. Later, Anna knocks on his door.",
   lines: [
     { who: "Frau Schmidt", de: "Bürgeramt Kreuzberg, Schmidt. Guten {Tag}!", en: "Bürgeramt Kreuzberg, Schmidt speaking. Hello!" },
-    { who: "Tom", de: "Guten Tag! Hier ist Tom Rossi. Ich brauche einen {Termin}.", en: "Hello! This is Tom Rossi. I need an appointment." },
+    { who: "Tom", de: "Guten Tag! Ich bin Tom Rossi. Ich brauche einen {Termin}.", en: "Hello! I'm Tom Rossi. I need an appointment." },
     { who: "Frau Schmidt", de: "Ah. Rom. {Moment}, bitte ... {Wann} haben Sie {Zeit}?", en: "Ah. Rome. One moment, please ... When do you have time?" },
     { who: "Tom", de: "{Heute}?", en: "Today?" },
     { who: "Frau Schmidt", de: "Heute? Ha! Nein.", en: "Today? Ha! No." },
@@ -57,7 +59,7 @@ A1.batches["a1-1-b4"].story = {
     { who: "Tom", de: "{Dienstag|Montag ... Sonntag}? {Donnerstag|Montag ... Sonntag}?", en: "Tuesday? Thursday?" },
     { who: "Frau Schmidt", de: "Nein. Die {Woche} ist nicht {frei}.", en: "No. The week isn't free." },
     { who: "Tom", de: "Und am {Wochenende}? {Samstag|Montag ... Sonntag}? {Sonntag|Montag ... Sonntag}?", en: "And at the weekend? Saturday? Sunday?" },
-    { who: "Frau Schmidt", de: "Am Wochenende? Nein! Wir sind {von|von ... bis} {Montag|Montag ... Sonntag} {bis|von ... bis} Freitag hier.", en: "At the weekend? No! We're here from Monday to Friday." },
+    { who: "Frau Schmidt", de: "Am Wochenende? Nein! {Von|von ... bis} {Montag|Montag ... Sonntag} {bis|von ... bis} Freitag!", en: "At the weekend? No! Monday to Friday!" },
     { who: "Frau Schmidt", de: "{Passt|passen} {am} Mittwoch, {halb} neun?", en: "Does Wednesday at half past eight work?" },
     { who: "Tom", de: "Halb neun? Das ist {früh}!", en: "Half past eight? That's early!" },
     { who: "Frau Schmidt", de: "{Später}? Mittwoch {um} siebzehn {Uhr}.", en: "Later? Wednesday at 5 pm." },

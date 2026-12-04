@@ -50,7 +50,7 @@ A1.batches["a1-1-b8"].story = {
     { who: "Woman", de: "Zum Flughafen? Das ist {weit|weit / nah}! Nicht {zu Fuß}!", en: "To the airport? That's far! Not on foot!" },
     { who: "Woman", de: "{Gehen|gehen} Sie die {Straße} {geradeaus} bis {zur|zum / zur} {Ampel}, {dann} links. Da ist die {Haltestelle}.", en: "Go straight down the street to the traffic light, then left. The stop is there." },
     { who: "Tom", de: "Mit dem {Bus}?", en: "By bus?" },
-    { who: "Woman", de: "Nein, die {Straßenbahn}. Sie {fahren|fahren} zum {Bahnhof}. Da {steigen Sie um|umsteigen} in den {Zug}. Er ist {schnell|schnell / langsam}. Der Bahnhof ist {nah|weit / nah}.", en: "No, the tram. You go to the station. There you change to the train. It's fast. The station is close." },
+    { who: "Woman", de: "Nein, die {Straßenbahn}. Sie {fahren|fahren} zum {Bahnhof}. Da {steigen|umsteigen} Sie in den {Zug} um. Er ist {schnell|schnell / langsam}. Der Bahnhof ist {nah|weit / nah}.", en: "No, the tram. You go to the station. There you change to the train. It's fast. The station is close." },
     { who: "Tom", de: "Danke! ... Wo ist der {Fahrplan}? Ah, {Linie} M10.", en: "Thanks! ... Where's the timetable? Ah, line M10." },
     { who: "Tram", de: "Bitte {einsteigen|einsteigen / aussteigen}!", en: "All aboard, please!" },
     { who: "Tom", de: "Ist der {Platz} frei?", en: "Is this seat free?" },
