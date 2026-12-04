@@ -1,4 +1,5 @@
-// A1.1 Batch 3. Examples only use words from Batches 1-3, plus names, digits and obvious look-alikes (Pizza, Bier, Ticket, Kaffee).
+// A1.1 Batch 3. Example sentences and stories only use words from Batches 1-3, plus names and digits.
+// Kaffee (Batch 5) is kept as an obvious look-alike; Pizza, Ticket and Bier now appear only in tips and article scenes.
 A1.batches["a1-1-b3"] = {
   lead: "31 words to understand prices, give your phone number and pay at the till. Builds on Batch 2: the ages and Jahre from your family sentences now get real numbers.",
   groups: [
@@ -11,7 +12,7 @@ A1.batches["a1-1-b3"] = {
   words: [
     { g: "n0", w: "null", ty: "number, 0", m: "Zero. Sounds like \"nool\".", de: "Meine Nummer ist *null* eins sieben sechs ...", en: "My number is zero one seven six ...", tip: "German mobile numbers start with 015, 016 or 017. People read them in single digits or in pairs." },
     { g: "n0", w: "eins", ty: "number, 1", m: "One. Sounds like \"ines\".", de: "Das kostet *eins* fünfzig.", en: "That's one fifty. (1,50 €)", tip: "Counting or alone: eins. Before a noun it becomes ein / eine: ein Kaffee, eine Pizza." },
-    { g: "n0", w: "zwei", ty: "number, 2", m: "Two. Sounds like \"tsvai\".", de: "*Zwei* Bier, bitte!", en: "Two beers, please!", tip: "On the phone you'll hear \"zwo\" instead, so it can't be confused with drei." },
+    { g: "n0", w: "zwei", ty: "number, 2", m: "Two. Sounds like \"tsvai\".", de: "*Zwei* Euro, bitte!", en: "Two euros, please!", tip: "On the phone you'll hear \"zwo\" instead, so it can't be confused with drei." },
     { g: "n0", w: "drei", ty: "number, 3", m: "Three. Sounds like \"dry\".", de: "Ich habe *drei* Kinder.", en: "I have three children." },
     { g: "n0", w: "vier", ty: "number, 4", m: "Four. Sounds like \"fear\".", de: "Wir sind *vier*.", en: "There are four of us. (at a restaurant door)" },
     { g: "n0", w: "fünf", ty: "number, 5", m: "Five. The ü is \"ee\" said with round lips.", de: "Das kostet *fünf* Euro.", en: "That costs five euros." },
@@ -37,7 +38,7 @@ A1.batches["a1-1-b3"] = {
     { g: "verb", w: "brauchen", ty: "verb", m: "To need.", f: "ich <b>brauche</b>, du <b>brauchst</b>, er/sie <b>braucht</b>", de: "*Brauchst* du Geld?", en: "Do you need money?" },
     { g: "pay", w: "wie viel", ty: "question words", m: "How much / how many. Two words.", de: "*Wie viel* kostet das?", en: "How much does that cost?", tip: "Was kostet das? means exactly the same and is shorter." },
     { g: "pay", w: "teuer", ty: "adjective", m: "Expensive.", de: "Die Pizza ist *teuer*, aber gut.", en: "The pizza is expensive, but good." },
-    { g: "pay", w: "billig", ty: "adjective", m: "Cheap. Can sound like \"cheap and bad\".", de: "Das Bier ist *billig*.", en: "The beer is cheap.", tip: "For a good price without the cheap feeling, Germans say günstig." },
+    { g: "pay", w: "billig", ty: "adjective", m: "Cheap. Can sound like \"cheap and bad\".", de: "Das ist *billig*.", en: "That's cheap.", tip: "For a good price without the cheap feeling, Germans say günstig." },
     { g: "pay", w: "bar", ty: "adverb", m: "In cash.", de: "Ich zahle *bar*.", en: "I'm paying cash.", tip: "Plenty of Berlin cafés and Spätis are still cash only. Look for a sign saying \"Nur bar\"." },
     { g: "pay", w: "zusammen / getrennt", v: ["zusammen", "getrennt"], ty: "adverbs", m: "Together / separately. Who pays what.", de: "*Zusammen* oder *getrennt*?", en: "One bill or separate?", tip: "The waiter asks this at every table. Getrennt means each person pays for their own food." }
   ]
@@ -49,7 +50,7 @@ A1.batches["a1-1-b3"].story = {
   lines: [
     { who: "Waiter", de: "Hallo! {Zwei|zwei}?", en: "Hello! Two?" },
     { who: "Anna", de: "Nein, {drei}. Leo kommt auch.", en: "No, three. Leo is coming too." },
-    { who: "Tom", de: "Zwei Kaffee und ein Wasser, bitte. {Wie viel|wie viel} {kostet|kosten} ein Kaffee?", en: "Two coffees and a water, please. How much is a coffee?" },
+    { who: "Tom", de: "Zwei Kaffee, bitte. {Wie viel|wie viel} {kostet|kosten} ein Kaffee?", en: "Two coffees, please. How much is a coffee?" },
     { who: "Waiter", de: "{Vier|vier} {Euro} {fünfzig|20 to 90: -zig}.", en: "Four euros fifty." },
     { who: "Tom", de: "Vier Euro fünfzig? Das ist {teuer}! In Rom kostet ein Kaffee {eins} zwanzig.", en: "Four fifty? That's expensive! In Rome a coffee costs one twenty." },
     { who: "Waiter", de: "Der {Preis} ist der Preis.", en: "The price is the price." },
@@ -65,8 +66,8 @@ A1.batches["a1-1-b3"].story = {
     { who: "Waiter", de: "{Zusammen oder getrennt|zusammen / getrennt}?", en: "Together or separately?" },
     { who: "Tom", de: "Zusammen.", en: "Together." },
     { who: "Waiter", de: "Das kostet {elf} Euro {neunundneunzig|21 to 99: back to front}. Mit {Karte} oder {bar}?", en: "That's eleven euros ninety-nine. Card or cash?" },
-    { who: "Tom", de: "Bar. Hier sind {zwölf} Euro. Danke!", en: "Cash. Here's twelve euros. Thanks!" },
-    { who: "Leo", de: "Ich {zahle|zahlen} auch! Hier: {hundert|hundert / tausend} Euro! Nein, {tausend|hundert / tausend}!", en: "I'm paying too! Here: a hundred euros! No, a thousand!" },
+    { who: "Tom", de: "Bar. Das sind {zwölf} Euro. Danke!", en: "Cash. That's twelve euros. Thanks!" },
+    { who: "Leo", de: "Ich {zahle|zahlen} auch! {hundert|hundert / tausend} Euro! Nein, {tausend|hundert / tausend}!", en: "I'm paying too! A hundred euros! No, a thousand!" },
     { who: "Anna", de: "Leo, das ist ein Foto von Geld!", en: "Leo, that's a photo of money!" }
   ]
 };

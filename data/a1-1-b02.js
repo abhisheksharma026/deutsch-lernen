@@ -66,6 +66,6 @@ A1.batches["a1-1-b2"].story = {
     { who: "Tom", de: "Ich bin Tom. Ich wohne auch in Kreuzberg.", en: "I'm Tom. I live in Kreuzberg too." },
     { who: "Oma", de: "Ah! Und {Ihre|Ihr / Ihre} Familie?", en: "Ah! And your family?" },
     { who: "Tom", de: "In Italien. Und Ihr Mann?", en: "In Italy. And your husband?" },
-    { who: "Oma", de: "Mein Mann, der {Opa}, lebt auf dem Land. Er kennt {keine|kein / keine} Stadt! Aber {wir} sind 60 Jahre verheiratet.", en: "My husband, grandpa, lives in the countryside. He doesn't know a single city! But we've been married for 60 years." }
+    { who: "Oma", de: "Mein Mann, der {Opa}, lebt auf dem Land. Er kennt {keine|kein / keine} Stadt! Aber {wir} sind verheiratet. 60 Jahre!", en: "My husband, grandpa, lives in the countryside. He doesn't know a single city! But we're married. Sixty years!" }
   ]
 };
