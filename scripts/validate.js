@@ -12,7 +12,8 @@ const warnings = [];
 
 // Load the same files the page loads, in the same order.
 const html = read("index.html");
-const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+// Asset URLs carry a ?v=<hash> cache-busting stamp (scripts/stamp.js); strip it to get the path.
+const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1].split("?")[0]);
 const ctx = { console };
 ctx.window = ctx;
 vm.createContext(ctx);

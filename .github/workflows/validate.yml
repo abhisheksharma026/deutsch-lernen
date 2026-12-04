@@ -18,3 +18,5 @@ jobs:
           node-version: 20
       - name: Check batches, cards and stories
         run: node scripts/validate.js
+      - name: Check asset cache-busting stamps are current
+        run: node scripts/stamp.js --check
