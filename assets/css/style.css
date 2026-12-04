@@ -1,8 +1,8 @@
 /* Deutsch lernen styles
    Article colours follow the common textbook convention: der blue, die red, das green.
    Light and dark themes come from light-dark(); data-theme on <html> can force either one.
-   Sections: base, header and cast, index tiles, batch toolbar, word cards, story, responsive. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--card:light-dark(#ffffff,#1a1d24);--ink:light-dark(#16181d,#eef0f4);--soft:light-dark(#434957,#a3a9b6);--line:light-dark(#e3e5ea,#2c3039);--der:light-dark(#1f5fd6,#6f9dff);--die:light-dark(#d62839,#ff6f7c);--das:light-dark(#14935a,#48cf8c);--oth:light-dark(#4a5263,#aab2c2);--band:light-dark(rgb(222 228 238 / .45),rgb(32 36 46 / .62));--crema:light-dark(rgb(214 168 118 / .30),rgb(176 116 64 / .30));--coffee:light-dark(rgb(146 88 46 / .40),rgb(122 72 36 / .50));--stream:light-dark(#8a5a33,#b07a4a)}
+   Sections: base, header and cast, index level map, batch toolbar, word cards, story, responsive. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--card:light-dark(#ffffff,#1a1d24);--ink:light-dark(#16181d,#eef0f4);--soft:light-dark(#434957,#a3a9b6);--line:light-dark(#e3e5ea,#2c3039);--der:light-dark(#1f5fd6,#6f9dff);--die:light-dark(#d62839,#ff6f7c);--das:light-dark(#14935a,#48cf8c);--oth:light-dark(#4a5263,#aab2c2);--band:light-dark(rgb(222 228 238 / .45),rgb(32 36 46 / .62));--crema:light-dark(rgb(214 168 118 / .30),rgb(176 116 64 / .30));--coffee:light-dark(rgb(146 88 46 / .40),rgb(122 72 36 / .50));--stream:light-dark(#8a5a33,#b07a4a);--amber:light-dark(#c98500,#f0b429)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,20 +28,34 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:15px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend svg{width:26px;height:30px}
-/* index tiles */
+/* index: level map, see assets/js/journey.js */
+.map{position:relative;list-style:none;margin:12px 0 0;padding:0}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.map .road{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+.map .done{fill:var(--track)}
+.stop{--s:1;position:absolute;width:0;height:0;z-index:1}
+.stop:hover,.stop:focus-within{z-index:4}
+.node{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%}
+.node::before{content:"";position:absolute;left:50%;top:50%;width:calc(16px * var(--s));height:calc(16px * var(--s));box-sizing:border-box;border-radius:50%;border:2px solid var(--track);background:var(--bg);transform:translate(-50%,-50%);transition:transform .15s}
+a.node:hover::before{transform:translate(-50%,-50%) scale(1.3)}
+.node:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.stop[data-state=done] .node::before{background:var(--track);box-shadow:0 0 0 2.5px var(--bg)}
+.stop[data-state=current] .node::before{width:calc(20px * var(--s));height:calc(20px * var(--s));background:var(--track);box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px var(--track)}
+.stop[data-state=soon] .node::before{border-color:color-mix(in srgb,var(--track) 35%,transparent)}
+.stop[data-state=soon] .num{opacity:.6}
+.num{position:absolute;left:0;top:calc(12px + 6px * var(--s));transform:translateX(-50%);color:var(--soft);font:600 12px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.stop-tip{position:absolute;bottom:calc(14px + 6px * var(--s));left:0;transform:translateX(-50%);width:max-content;max-width:200px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font:500 13px/1.35 Figtree,sans-serif;text-align:center;opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
+.stop-tip b{display:block;font-size:14px;font-weight:700}
+.stop-tip span{color:var(--soft)}
+.stop-tip .where{display:block;color:var(--track);font:700 12px/1.3 Figtree,sans-serif}
+.stop:hover .stop-tip,.stop:focus-within .stop-tip,.stop[data-state=current] .stop-tip{opacity:1;visibility:visible}
+.tip-left .stop-tip{transform:translateX(-14px);text-align:left}
+.tip-right .stop-tip{transform:translateX(calc(-100% + 14px));text-align:right}
+.side-right .stop-tip{bottom:auto;top:-20px;left:20px;transform:none;text-align:left}
+.side-left .stop-tip{bottom:auto;top:-20px;left:auto;right:20px;transform:none;text-align:right}
 .track h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .track h2 small{font-size:15px;font-weight:600;color:var(--soft)}
 .track .sub{color:var(--soft);margin:0 0 16px;font-size:15px;max-width:66ch}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
-.tile{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;min-height:150px;transition:transform .15s,border-color .15s}
-a.tile:hover{transform:translateY(-2px);border-color:var(--ink)}
-.tile .n{font-size:36px;font-weight:800;line-height:1;color:var(--der)}
-.tile:nth-child(3n+2) .n{color:var(--die)}
-.tile:nth-child(3n) .n{color:var(--das)}
-.tile b{font-size:18px;line-height:1.2}
-.tile .meta{font-size:14px;color:var(--soft);margin-top:auto}
-.tile.soon{opacity:.55;border-style:dashed}
-.tile.soon .n{color:var(--soft)}
 .meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--das);width:0;transition:width .3s}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -55,7 +69,7 @@ a.tile:hover{transform:translateY(-2px);border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.warn{color:var(--die);border-color:color-mix(in srgb,var(--die) 45%,var(--line))}
 .chip.solid{background:var(--die);color:#fff;border-color:var(--die)}
-.chip:focus-visible,.card:focus-visible,.known:focus-visible,.tile:focus-visible,.back:focus-visible{outline:3px solid var(--der);outline-offset:2px}
+.chip:focus-visible,.card:focus-visible,.known:focus-visible,.back:focus-visible{outline:3px solid var(--der);outline-offset:2px}
 .prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);white-space:nowrap}
 .prog .meter{width:120px}
 .ask{display:none;width:100%;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:var(--band);font-size:15px}
