@@ -115,6 +115,7 @@ function batch(b) {
   <main id="main">${B.groups.map((g, j) => `<section class="band" style="${j % 2 ? "background:var(--band)" : ""}"><div class="wrap"><h2>${g.t}</h2><p class="sub">${g.s}</p><div class="grid">${W.filter(x => x.g === g.id).map(card).join("")}</div></div></section>`).join("")}</main>
   ${story}
   <section class="band"><div class="wrap pn">${nav(prev, "l")}${nav(next, "r")}</div></section>
+  <div class="coffee" id="pour" aria-hidden="true"></div>
   ${foot()}`;
   window.scrollTo(0, 0);
 
@@ -156,6 +157,7 @@ function batch(b) {
     // The reveal button works with keyboard and screen readers; a tap anywhere else on the card is a mouse shortcut.
     if (testOn() && (e.target.closest(".reveal") || !e.target.closest("button, a"))) setOpen(c, !c.classList.contains("open"), ".q", "answer");
   };
+  Coffee.start($("#pour"));
   if (S) {
     const st = $("#story");
     $("#toStory").onclick = e => { e.preventDefault(); st.scrollIntoView({ behavior: "smooth" }); };
@@ -185,6 +187,7 @@ function foot() {
 
 function route() {
   document.body.classList.remove("test");
+  Coffee.stop();
   const id = location.hash.slice(1);
   const b = all().find(x => x.id === id);
   if (b && ready(b)) batch(b); else index();
