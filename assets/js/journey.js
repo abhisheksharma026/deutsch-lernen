@@ -208,6 +208,21 @@
         <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#020805" flood-opacity=".62"/>
         <feDropShadow dx="0" dy="1" stdDeviation="1.3" flood-color="#000" flood-opacity=".48"/>
       </filter>
+      <linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop class="sky-high" offset="0"/><stop class="sky-mid" offset=".55"/><stop class="sky-low" offset="1"/>
+      </linearGradient>
+      <radialGradient id="${id}-moon">
+        <stop class="moon-core" offset="0"/><stop class="moon-face" offset=".7"/><stop class="moon-rim" offset="1"/>
+      </radialGradient>
+      <radialGradient id="${id}-moon-glow">
+        <stop class="moon-glow-in" offset="0"/><stop class="moon-glow-mid" offset=".38"/><stop class="moon-glow-out" offset="1"/>
+      </radialGradient>
+      <filter id="${id}-cloud" x="-25%" y="-90%" width="150%" height="280%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="9"/>
+      </filter>
+      <filter id="${id}-cloud-soft" x="-25%" y="-90%" width="150%" height="280%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="15"/>
+      </filter>
       <filter id="${id}-fire-glow" x="-65%" y="-130%" width="230%" height="360%" color-interpolation-filters="sRGB">
         <feGaussianBlur in="SourceAlpha" stdDeviation=".32" result="blur-wide"/>
         <feFlood flood-color="#d31300" flood-opacity=".72" result="heat-wide"/>
@@ -332,6 +347,90 @@
       ${lantern(-.5)}${lantern(.5)}`;
   }
 
+  // --- night sky -----------------------------------------------------------
+  // The mood in a moonlit dragon painting comes from where the light sits, not
+  // from the brush strokes: a moon low behind the head, torn cloud bands
+  // drifting across it, the body reading as a silhouette against the glow.
+  // That staging is cheap here. The painted texture is not, so we do not fake it.
+
+  // Deterministic hash-noise: the same map must redraw identically on resize.
+  const rnd = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+
+  // A torn horizontal band. It runs well past both edges so drifting never
+  // exposes an end, and it is heavily blurred, so the polygon reads as vapour.
+  function cloudBand(W, y, h, seed) {
+    const n = 11, x0 = -W * .32, step = W * 1.64 / n, top = [], bot = [];
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + step * i;
+      top.push([x, y + (rnd(seed + i) - .5) * h * .95 + Math.sin(i * .8 + seed) * h * .42]);
+      bot.push([x, y + h + (rnd(seed + 40 + i) - .5) * h * 1.15 + Math.sin(i * .62 + seed * 2) * h * .38]);
+    }
+    // Smooth the outline through quadratic midpoints. A straight-segment polygon
+    // survives the blur as visible facets, which is glaring against a light page.
+    const ring = top.concat(bot.reverse());
+    let d = `M${ring[0][0].toFixed(1)} ${ring[0][1].toFixed(1)}`;
+    for (let i = 1; i < ring.length; i++) {
+      const [px, py] = ring[i - 1], [cx2, cy2] = ring[i];
+      d += `Q${px.toFixed(1)} ${py.toFixed(1)} ${((px + cx2) / 2).toFixed(1)} ${((py + cy2) / 2).toFixed(1)}`;
+    }
+    return d + "Z";
+  }
+
+  const starField = (W, H, n) => Array.from({ length: n }, (_, i) =>
+    `<circle cx="${(rnd(i * 3.1) * W).toFixed(1)}" cy="${(rnd(i * 7.7 + 1) * H * .6).toFixed(1)}" r="${(.5 + rnd(i * 11.3) * .85).toFixed(2)}" style="--tw:${(2.4 + rnd(i * 5.5) * 4.2).toFixed(1)}s;--td:${(rnd(i * 2.3) * 5).toFixed(1)}s"/>`
+  ).join("");
+
+  // The moon sits just behind and above the head, so the muzzle and the flame
+  // break its edge the way the reference does. Clamped to stay fully on the map.
+  function moonAt(W, H, head, narrow) {
+    const r = Math.max(46, Math.min(W, H) * (narrow ? .17 : .145));
+    // Wide: the head runs left, so the moon sits above and behind it. Narrow: the
+    // head points straight up and the flame would sit right on top of the moon,
+    // so it moves to whichever side of the head has room instead.
+    const side = head.x < W / 2 ? 1 : -1;
+    const x = narrow ? head.x + side * r * 1.25 : head.x - r * .5;
+    const y = narrow ? head.y + r * .35 : head.y - r * 1.45;
+    return {
+      r,
+      x: Math.min(Math.max(x, r * 1.1), W - r * 1.1),
+      y: Math.min(Math.max(y, r * 1.05), H * .62)
+    };
+  }
+
+  // The map is a band inside a wider section, so an unfaded wash reads as a
+  // rectangle pasted onto the page. Everything in the sky is masked to fade out
+  // towards the edges instead.
+  const fadeMask = (id, W, H) => `<defs>
+      <radialGradient id="${id}-fade" cx="50%" cy="54%" r="64%">
+        <stop offset="0" stop-color="#fff"/><stop offset=".46" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+      </radialGradient>
+      <mask id="${id}-fade-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+        <rect x="0" y="0" width="${W}" height="${H}" fill="url(#${id}-fade)"/>
+      </mask>
+    </defs>`;
+
+  function sky(id, W, H, moon) {
+    return `${fadeMask(id, W, H)}<g class="sky" mask="url(#${id}-fade-mask)">
+      <rect class="sky-wash" x="0" y="0" width="${W}" height="${H}" fill="url(#${id}-sky)"/>
+      <g class="stars">${starField(W, H, 34)}</g>
+      <circle class="moon-halo" cx="${moon.x.toFixed(1)}" cy="${moon.y.toFixed(1)}" r="${(moon.r * 1.95).toFixed(1)}" fill="url(#${id}-moon-glow)"/>
+      <circle class="moon" cx="${moon.x.toFixed(1)}" cy="${moon.y.toFixed(1)}" r="${moon.r.toFixed(1)}" fill="url(#${id}-moon)"/>
+      <g class="clouds" filter="url(#${id}-cloud)">
+        <path class="cloud cloud-a" d="${cloudBand(W, H * .14, H * .085, 2.3)}"/>
+        <path class="cloud cloud-b" d="${cloudBand(W, moon.y - moon.r * .22, H * .07, 5.1)}"/>
+        <path class="cloud cloud-c" d="${cloudBand(W, moon.y + moon.r * .62, H * .055, 8.7)}"/>
+        <path class="cloud cloud-d" d="${cloudBand(W, H * .52, H * .1, 11.4)}"/>
+      </g>
+    </g>`;
+  }
+
+  // One wisp passes in front of the body, which is what sells the dragon as
+  // being inside the weather rather than pasted on top of it.
+  const skyFront = (id, W, H) => `<g class="sky-front" mask="url(#${id}-fade-mask)" filter="url(#${id}-cloud-soft)">
+      <path class="cloud cloud-e" d="${cloudBand(W, H * .74, H * .075, 14.2)}"/>
+      <path class="cloud cloud-f" d="${cloudBand(W, H * .93, H * .06, 17.9)}"/>
+    </g>`;
+
   function layout(map) {
     const items = [...map.querySelectorAll(".stop")];
     if (!items.length) return;
@@ -377,8 +476,10 @@
     // Wide: the body runs up to the torii in front of the shrine. Narrow: it drops in from
     // above, so the shrine is drawn over it and the body simply disappears behind the steps.
     const shrineMarkup = `<g class="shrine" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${shrineSize})">${shrine(clip)}</g>`;
+    const moon = moonAt(W, H, head, narrow);
     svg.innerHTML = `
       ${dragonDefs(clip)}
+      ${sky(clip, W, H, moon)}
       ${narrow ? "" : shrineMarkup}
       ${limb(F, .18, -1, "limb-far")}${limb(F, .52, -1, "limb-far")}
       <path class="spikes" d="${spikes(F)}"/>
@@ -426,7 +527,8 @@
             </g>
           </g>
         </g>
-      </g>`;
+      </g>
+      ${skyFront(clip, W, H)}`;
   }
 
   function start(root) {

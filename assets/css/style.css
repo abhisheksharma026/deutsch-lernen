@@ -244,3 +244,45 @@ footer p{margin:0 0 8px;max-width:80ch}
 .map .hd-brow{fill:color-mix(in srgb,#000 26%,transparent);stroke:none}
 .map .hd-nostril{fill:color-mix(in srgb,#000 48%,transparent);stroke:none}
 .map .hd-scale{fill:none;stroke:color-mix(in srgb,#000 13%,transparent);stroke-width:.05}
+
+/* night sky behind the dragon: moon, drifting cloud bands, stars.
+   Light theme keeps the same staging but reads as pale daylight haze, so the
+   map does not turn into a dark rectangle on a white page. */
+.map{--sky-high:light-dark(#cfdcf0,#0a1226);--sky-mid:light-dark(#e2eaf6,#111b33);--sky-low:light-dark(#f3f6fb,#0b1020);
+     --moon-core:light-dark(#fffdf4,#fff8df);--moon-face:light-dark(#fdf3d8,#f6e3a8);--moon-rim:light-dark(#f2e3bd,#e0c173);
+     --cloud:light-dark(#b9c9e0,#2b3a5c);--star:light-dark(#9fb2cc,#dfe8ff)}
+.map .sky-wash{opacity:light-dark(.4,.95)}
+.map .sky-high{stop-color:var(--sky-high)}
+.map .sky-mid{stop-color:var(--sky-mid)}
+.map .sky-low{stop-color:var(--sky-low);stop-opacity:0}
+.map .moon-core{stop-color:var(--moon-core)}
+.map .moon-face{stop-color:var(--moon-face)}
+.map .moon-rim{stop-color:var(--moon-rim)}
+.map .moon{opacity:light-dark(0,1)}
+.map .moon-glow-in{stop-color:var(--moon-face);stop-opacity:light-dark(0,.34)}
+.map .moon-glow-mid{stop-color:var(--moon-face);stop-opacity:light-dark(0,.11)}
+.map .moon-glow-out{stop-color:var(--moon-face);stop-opacity:0}
+.map .stars circle{fill:var(--star);--o:light-dark(0,.75);opacity:var(--o)}
+.map .cloud{fill:var(--cloud)}
+.map .cloud-a{opacity:light-dark(.5,.42)}
+.map .cloud-b{opacity:light-dark(.55,.52)}
+.map .cloud-c{opacity:light-dark(.45,.38)}
+.map .cloud-d{opacity:light-dark(.4,.34)}
+.map .sky-front .cloud-e{opacity:light-dark(.3,.22)}
+.map .sky-front .cloud-f{opacity:light-dark(.35,.28)}
+
+/* Each band drifts a short distance and comes back, so there is weather moving
+   across the moon without a seam where a looping band would wrap. */
+@keyframes sky-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+@keyframes twinkle{from{opacity:var(--o,.75)}to{opacity:calc(var(--o,.75) * .25)}}
+.map .cloud{animation:sky-drift var(--t,70s) ease-in-out infinite alternate}
+.map .cloud-a{--dx:22px;--t:82s}
+.map .cloud-b{--dx:-34px;--t:64s}
+.map .cloud-c{--dx:28px;--t:95s}
+.map .cloud-d{--dx:-20px;--t:74s}
+.map .cloud-e{--dx:38px;--t:58s}
+.map .cloud-f{--dx:-26px;--t:88s}
+.map .stars circle{animation:twinkle var(--tw,3s) ease-in-out var(--td,0s) infinite alternate}
+@media (prefers-reduced-motion:reduce){
+  .map .cloud,.map .stars circle{animation:none}
+}
