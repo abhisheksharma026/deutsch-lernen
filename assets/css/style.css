@@ -37,12 +37,13 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
    --track is now capped at 28% in the highlights and 8% in the deep tones, so each level
    tints the same dragon instead of recolouring it. */
 .map{
-  --dragon-lit:color-mix(in srgb,var(--track) 28%,light-dark(#789765,#6d8b5d));
-  --dragon-mid:color-mix(in srgb,var(--track) 21%,light-dark(#2f5538,#28492f));
-  --dragon-deep:color-mix(in srgb,var(--track) 8%,light-dark(#102b19,#07170e));
-  --dragon-back:color-mix(in srgb,var(--track) 14%,light-dark(#183621,#102619));
-  --dragon-belly:color-mix(in srgb,var(--track) 18%,var(--belly));
-  --dragon-detail:color-mix(in srgb,var(--track) 14%,light-dark(#d9e2b9,#9eae7e))
+  --dragon-lit:light-dark(#8d97a1,#7d8792);
+  --dragon-mid:light-dark(#4a525b,#3e464f);
+  --dragon-deep:light-dark(#20262c,#161a1f);
+  --dragon-back:light-dark(#2b323a,#1d2228);
+  --dragon-belly:light-dark(#79828c,#5c656f);
+  --dragon-detail:light-dark(#cfd6dd,#b7c0c9);
+  --dragon-rim:var(--track)
 }
 .map .body-lit{stop-color:var(--dragon-lit)}
 .map .body-mid{stop-color:var(--dragon-mid)}
@@ -50,21 +51,21 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 .map .back-lit{stop-color:var(--dragon-back)}
 .map .back-deep{stop-color:var(--dragon-deep)}
 .map .fire-red{stop-color:#850500}.map .fire-orange{stop-color:#ff2900}.map .fire-gold{stop-color:#ffc000}.map .fire-white{stop-color:#fffef1}
-.map .road{stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1;stroke-linejoin:round}
-.map .belly{fill:var(--dragon-belly);stroke:none;opacity:.94}
+.map .road{stroke:color-mix(in srgb,var(--dragon-rim) 88%,transparent);stroke-width:1.5;stroke-linejoin:round}
+.map .belly{fill:var(--dragon-belly);stroke:none;opacity:.8}
 .map .back{stroke:none;opacity:1}
 .map .sheen{fill:color-mix(in srgb,var(--dragon-detail) 31%,transparent);stroke:none}
-.map .sheen-wide{opacity:.17}.map .sheen-mid{opacity:.24}.map .sheen-core{opacity:.3}
+.map .sheen-wide{opacity:0}.map .sheen-mid{opacity:0}.map .sheen-core{opacity:.34}
 .map .shade{fill:color-mix(in srgb,#000302 82%,transparent);stroke:none}
-.map .shade-soft{opacity:.42}.map .shade-core{opacity:.6}
+.map .shade-soft{opacity:0}.map .shade-core{opacity:.78}
 .map .done{fill:var(--track);opacity:.22}
-.map .spikes{fill:var(--dragon-back);stroke:color-mix(in srgb,var(--ink) 53%,transparent);stroke-width:.9;stroke-linejoin:miter}
+.map .spikes{fill:var(--dragon-deep);stroke:color-mix(in srgb,var(--dragon-rim) 46%,transparent);stroke-width:.8;stroke-linejoin:miter}
 .map .plate{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 62%,transparent);stroke-width:1.3;stroke-linecap:round}
 .map .scale-marks{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 72%,transparent);stroke-width:1;stroke-linecap:round;opacity:.68}
-.map .limb-body{fill:var(--dragon-mid);stroke:color-mix(in srgb,var(--ink) 31%,transparent);stroke-width:.085;stroke-linejoin:round}
+.map .limb-body{fill:var(--dragon-back);stroke:color-mix(in srgb,var(--dragon-rim) 38%,transparent);stroke-width:.075;stroke-linejoin:round}
 .map .limb-far{opacity:.52}.map .limb-near{opacity:.96}
 .map .claws{fill:none;stroke:color-mix(in srgb,#f0dec0 72%,var(--ink));stroke-width:.09;stroke-linecap:round}
-.map .tail path{fill:var(--dragon-mid);stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:.3;stroke-linejoin:round}
+.map .tail path{fill:var(--dragon-back);stroke:color-mix(in srgb,var(--dragon-rim) 44%,transparent);stroke-width:.28;stroke-linejoin:round}
 .map .head .face-detail,.map .head .tendons{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 38%,transparent);stroke-width:.06;stroke-linecap:round}
 @keyframes whisk{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-3deg) scaleY(1.12)}}
 .map .fire path{stroke:none}
@@ -212,14 +213,14 @@ footer p{margin:0 0 8px;max-width:80ch}
 .coffee canvas{position:absolute;inset:0;width:100%;height:100%}
 .coffee-probe{position:absolute;width:0;height:0;color:var(--crema);background:var(--coffee);border-top:0 solid var(--stream)}
 /* drawn dragon head: tonal planes rather than assembled outlined parts */
-.map .hd-skull{fill:var(--dragon-mid);stroke:none}
+.map .hd-skull{fill:var(--dragon-mid);stroke:color-mix(in srgb,var(--dragon-rim) 78%,transparent);stroke-width:.06}
 .map .hd-top{fill:color-mix(in srgb,#fff 15%,transparent);stroke:none}
 .map .hd-shadow{fill:color-mix(in srgb,#000 24%,transparent);stroke:none}
 .map .hd-jaw{fill:var(--dragon-mid);stroke:none}
 .map .hd-jawdark{fill:color-mix(in srgb,#000 34%,transparent);stroke:none}
 .map .hd-mouth{fill:color-mix(in srgb,#2b1016 88%,var(--dragon-deep));stroke:none}
 .map .hd-tooth{fill:color-mix(in srgb,#fff 86%,var(--amber));stroke:none}
-.map .hd-horn{fill:color-mix(in srgb,#6d5b3c 62%,var(--dragon-deep));stroke:none}
+.map .hd-horn{fill:var(--dragon-back);stroke:color-mix(in srgb,var(--dragon-rim) 40%,transparent);stroke-width:.04}
 .map .hd-mane{fill:var(--dragon-deep);stroke:none}
 .map .hd-whisk{fill:var(--dragon-mid);stroke:none;transform-box:fill-box;transform-origin:right center;animation:whisk 3.6s ease-in-out infinite}
 .map .hd-eye{fill:var(--amber);stroke:none}
@@ -285,11 +286,11 @@ footer p{margin:0 0 8px;max-width:80ch}
 .map .hd-occl-mid{stop-color:#000;stop-opacity:.22}
 .map .hd-occl-out{stop-color:#000;stop-opacity:0}
 .map .hd-form,.map .hd-core{stroke:none}
-.map .hd-form-hot{stop-color:var(--dragon-detail);stop-opacity:.62}
-.map .hd-form-mid{stop-color:var(--dragon-lit);stop-opacity:.24}
+.map .hd-form-hot{stop-color:var(--dragon-lit);stop-opacity:.2}
+.map .hd-form-mid{stop-color:var(--dragon-lit);stop-opacity:.06}
 .map .hd-form-out{stop-color:var(--dragon-lit);stop-opacity:0}
-.map .hd-core-deep{stop-color:var(--dragon-deep);stop-opacity:.66}
-.map .hd-core-mid{stop-color:var(--dragon-deep);stop-opacity:.3}
+.map .hd-core-deep{stop-color:var(--dragon-deep);stop-opacity:.34}
+.map .hd-core-mid{stop-color:var(--dragon-deep);stop-opacity:.1}
 .map .hd-core-out{stop-color:var(--dragon-deep);stop-opacity:0}
 
 /* contact shadows and the eye */
@@ -298,9 +299,9 @@ footer p{margin:0 0 8px;max-width:80ch}
 .map .ao-out{stop-color:#000;stop-opacity:0}
 .map .hd-ao ellipse{stroke:none}
 .map .hd-socket{stroke:none}
-.map .iris-hot{stop-color:#ffd24a}
-.map .iris-mid{stop-color:#e09410}
-.map .iris-rim{stop-color:#6d3c05}
+.map .iris-hot{stop-color:#ff5a2b}
+.map .iris-mid{stop-color:#d81f1f}
+.map .iris-rim{stop-color:#5c0a0a}
 .map .hd-lid{fill:color-mix(in srgb,#000 42%,transparent);stroke:none}
 .map .hd-spec{fill:#fffdf2;opacity:.9}
 

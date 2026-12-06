@@ -209,7 +209,7 @@
   function dragonDefs(id, L) {
     return `<defs>
       <linearGradient id="${id}-hd-key" gradientUnits="userSpaceOnUse" ${lightAxis(L)}>
-        <stop class="hd-key-lit" offset="0"/><stop class="hd-key-mid" offset=".44"/><stop class="hd-key-deep" offset="1"/>
+        <stop class="hd-key-lit" offset="0"/><stop class="hd-key-lit" offset=".3"/><stop class="hd-key-mid" offset=".3"/><stop class="hd-key-mid" offset=".62"/><stop class="hd-key-deep" offset=".62"/><stop class="hd-key-deep" offset="1"/>
       </linearGradient>
       <linearGradient id="${id}-hd-sheen" gradientUnits="userSpaceOnUse" ${lightAxis(L)}>
         <stop class="hd-sheen-hot" offset="0"/><stop class="hd-sheen-mid" offset=".38"/><stop class="hd-sheen-out" offset=".8"/>
@@ -230,19 +230,19 @@
         <stop class="hd-occl-deep" offset="0"/><stop class="hd-occl-mid" offset=".42"/><stop class="hd-occl-out" offset=".9"/>
       </linearGradient>
       <linearGradient id="${id}-body" x1="0" y1="0" x2="0" y2="1">
-        <stop class="body-lit" offset="0"/><stop class="body-mid" offset=".4"/><stop class="body-deep" offset="1"/>
+        <stop class="body-lit" offset="0"/><stop class="body-lit" offset=".34"/><stop class="body-mid" offset=".34"/><stop class="body-mid" offset=".68"/><stop class="body-deep" offset=".68"/><stop class="body-deep" offset="1"/>
       </linearGradient>
       <linearGradient id="${id}-back" x1="0" y1="0" x2="1" y2="1">
-        <stop class="back-lit" offset="0"/><stop class="back-deep" offset="1"/>
+        <stop class="back-lit" offset="0"/><stop class="back-lit" offset=".5"/><stop class="back-deep" offset=".5"/><stop class="back-deep" offset="1"/>
       </linearGradient>
       <linearGradient id="${id}-head" x1="0" y1="0" x2="0" y2="1">
         <stop class="body-lit" offset="0"/><stop class="body-mid" offset=".44"/><stop class="body-deep" offset="1"/>
       </linearGradient>
       <linearGradient id="${id}-fire-outer" x1="0" y1="0" x2="1" y2="0">
-        <stop class="fire-red" offset="0"/><stop class="fire-orange" offset=".58"/><stop class="fire-gold" offset="1"/>
+        <stop class="fire-red" offset="0"/><stop class="fire-red" offset=".42"/><stop class="fire-orange" offset=".42"/><stop class="fire-orange" offset=".78"/><stop class="fire-gold" offset=".78"/><stop class="fire-gold" offset="1"/>
       </linearGradient>
       <linearGradient id="${id}-fire-mid" x1="0" y1="0" x2="1" y2="0">
-        <stop class="fire-orange" offset="0"/><stop class="fire-gold" offset=".46"/><stop class="fire-white" offset="1"/>
+        <stop class="fire-orange" offset="0"/><stop class="fire-orange" offset=".38"/><stop class="fire-gold" offset=".38"/><stop class="fire-gold" offset=".74"/><stop class="fire-white" offset=".74"/><stop class="fire-white" offset="1"/>
       </linearGradient>
       <radialGradient id="${id}-shrine-aura">
         <stop class="shrine-glow-core" offset="0"/><stop class="shrine-glow-mid" offset=".46"/><stop class="shrine-glow-edge" offset="1"/>
@@ -270,11 +270,11 @@
         <feGaussianBlur stdDeviation="15"/>
       </filter>
       <filter id="${id}-fire-glow" x="-65%" y="-130%" width="230%" height="360%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceAlpha" stdDeviation=".32" result="blur-wide"/>
-        <feFlood flood-color="#d31300" flood-opacity=".72" result="heat-wide"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation=".16" result="blur-wide"/>
+        <feFlood flood-color="#d31300" flood-opacity=".4" result="heat-wide"/>
         <feComposite in="heat-wide" in2="blur-wide" operator="in" result="glow-wide"/>
-        <feGaussianBlur in="SourceAlpha" stdDeviation=".12" result="blur-hot"/>
-        <feFlood flood-color="#ff8a00" flood-opacity=".96" result="heat-hot"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation=".06" result="blur-hot"/>
+        <feFlood flood-color="#ff8a00" flood-opacity=".6" result="heat-hot"/>
         <feComposite in="heat-hot" in2="blur-hot" operator="in" result="glow-hot"/>
         <feMerge><feMergeNode in="glow-wide"/><feMergeNode in="glow-hot"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
