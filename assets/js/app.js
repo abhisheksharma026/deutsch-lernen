@@ -59,7 +59,6 @@ function index() {
   </div></section>`).join("")}
   <section class="band"><div class="wrap">
     <h2>How to use it</h2>
-    <p class="lead" style="margin-bottom:16px">About 15 minutes a day is enough. One batch takes 2 to 4 days.</p>
     <div class="how">
       <div><b>1. Read a group</b><p>Say each German sentence out loud once. For nouns, picture the scene for 3 seconds.</p></div>
       <div><b>2. Test yourself</b><p>Turn on Test me. Meanings blur out. Tap a card to check, and tick it when it is solid.</p></div>
