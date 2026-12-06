@@ -5,35 +5,6 @@
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const STEPS = 18; // curve samples per segment
-  // Head anatomy is drawn in body half-widths: +x points into the neck and the muzzle faces -x.
-  // The head is a stack of anatomical planes rather than one mascot-like silhouette. Local
-  // +y is the crown of the skull; the open mouth and weight-bearing jaw sit below zero.
-  const SKULL = "M.3 .28C-.08 1.14-.78 1.78-1.72 1.93C-2.08 1.99-2.39 1.86-2.68 1.62C-3.18 1.53-3.7 1.43-4.16 1.2C-4.73 1.08-5.25 .86-5.7 .58C-6.03 .38-6.17 .15-6.03-.04C-5.92-.2-5.51-.26-5.08-.18C-4.52-.12-3.98-.02-3.49-.08C-2.96-.14-2.5 .08-2.02 .18C-1.36 .07-.71-.04-.14-.08Z";
-  const TOP_PLANE = "M-6.02 .12C-5.57 .48-5.04 .76-4.42 .88C-3.82 1.19-3.16 1.27-2.63 1.44C-2.2 1.76-1.73 1.79-1.28 1.62C-1.7 1.32-2.2 1.12-2.75 1.01C-3.31 .86-3.87 .77-4.42 .59C-5.02 .49-5.52 .25-5.83-.02Z";
-  const CHEEK = "M-2.47 .93C-1.88 1.24-1.18 1.28-.64 .89C-.36 .67-.29 .28-.47-.08C-.94-.19-1.45-.12-1.91 .09C-2.36 .28-2.65 .55-2.47 .93Z";
-  const JAW = "M-5.8-.22C-5.69-.76-5.29-1.19-4.69-1.43C-4.08-1.67-3.39-1.7-2.72-1.57C-2.08-1.45-1.48-1.17-.96-.88C-.52-.64-.18-.34-.04-.03C.02 .1-.03 .23-.14 .32C-.34 .11-.49-.1-.57-.3C-1.02-.43-1.47-.56-1.94-.62C-2.61-.71-3.28-.7-3.92-.62C-4.61-.54-5.22-.39-5.8-.22Z";
-  const JAW_SHADOW = "M-5.3-.85C-4.76-1.38-3.91-1.58-3.02-1.48C-2.1-1.37-1.35-1.02-.66-.62C-1.26-1.18-2.12-1.55-3.08-1.63C-4.02-1.71-4.87-1.43-5.3-.85Z";
-  const JAW_HINGE = "M-.98-.72C-.68-.82-.34-.68-.15-.4C-.02-.2-.02 .04-.14 .25C-.26-.05-.48-.3-.76-.43C-.55-.24-.43-.04-.43 .18C-.69-.02-.89-.32-.98-.72Z";
-  const MOUTH = "M-5.92-.08C-5.1-.25-4.35-.34-3.58-.38C-2.74-.43-1.92-.4-1.12-.25L-.38-.09C-.76-.55-1.52-.78-2.3-.87C-3.14-.97-4.06-.9-4.82-.69C-5.39-.54-5.78-.33-5.92-.08Z";
-  const MANE = "M.22 .45C-.11 .88-.26 1.49-.42 2.08C-.62 1.8-.75 1.54-.87 1.28C-1.04 1.82-1.18 2.38-1.57 2.87C-1.65 2.39-1.79 1.99-1.98 1.65C-2.22 2.12-2.53 2.57-2.98 2.89C-2.91 2.39-3.02 1.98-3.18 1.61C-3.52 1.9-3.87 2.07-4.26 2.13C-4.03 1.71-3.88 1.31-3.91 .94C-3.31 .72-2.78 .76-2.3 1.03C-1.69 .92-1.12 .7-.63 .34ZM.08-.33C-.16-.73-.35-1.18-.48-1.67C-.7-1.42-.86-1.11-.96-.77C-1.23-1.17-1.55-1.52-1.94-1.82C-1.96-1.36-2.07-1-2.28-.7C-2.61-1-2.99-1.23-3.44-1.37C-3.29-.94-3.23-.56-3.3-.2C-2.56-.04-1.78-.04-.98 .04Z";
-  // Filled horn silhouettes grow from broad skull roots, then taper through uneven tines.
-  const HORN = "M-2.62 1.4C-2.61 2.22-2.27 3.1-1.53 3.86C-1.34 4.12-1.21 4.42-1.12 4.72C-1.08 4.82-.97 4.79-.98 4.68C-1.01 4.25-1.12 3.88-1.31 3.57C-1.82 2.86-2.01 2.15-1.93 1.45Z M-1.99 2.7C-2.27 3.06-2.66 3.43-3.04 3.7C-3.14 3.77-3.08 3.87-2.97 3.84C-2.48 3.65-2.07 3.37-1.75 3.02Z M-1.48 1.3C-1.16 2.2-.48 2.9 .46 3.29C.66 3.37 .85 3.27 .97 3.08C1.02 3 .93 2.91 .84 2.97C.71 3.05 .58 3.05 .43 2.98C-.16 2.57-.53 1.91-.72 1.26Z M-.43 2.38C-.53 2.85-.55 3.42-.49 3.9C-.47 4.02-.34 4.03-.28 3.92C-.22 3.42-.18 2.96-.14 2.55Z";
-  const HORN_ROOT = "M-2.76 1.31C-2.62 1.1-2.22 1.08-1.91 1.3C-1.78 1.42-1.74 1.59-1.8 1.75C-2.11 1.56-2.42 1.48-2.72 1.55C-2.78 1.48-2.79 1.39-2.76 1.31Z M-1.62 1.22C-1.45 1.01-1.02 .98-.69 1.18C-.52 1.3-.45 1.46-.49 1.64C-.82 1.48-1.16 1.43-1.51 1.53C-1.61 1.45-1.65 1.33-1.62 1.22Z";
-  const FACE_DETAIL = "M-5.48 .48C-5.07 .66-4.68 .69-4.26 .6M-4.18 .9C-3.74 1.04-3.34 1.04-2.96 .91M-2.28 1.48C-1.89 1.55-1.55 1.46-1.26 1.24M-2.7 .12C-2.22-.03-1.79-.01-1.43 .17";
-  const JAW_RIDGE = "M-5.28-.82C-4.73-1.09-4.08-1.22-3.41-1.21C-2.71-1.2-2.05-1.01-1.46-.76";
-  const TENDONS = "M-1.48-.59C-1.18-.81-.97-1.08-.91-1.38";
-  // Gum is a pair of tapered tissue ribbons, not a constant-width line across the mouth.
-  const UPPER_GUM = "M-5.76-.05C-5.03-.23-4.19-.33-3.39-.36C-2.63-.4-1.88-.35-1.2-.22C-1.26-.29-1.33-.34-1.43-.37C-2.08-.52-2.76-.56-3.43-.52C-4.24-.49-5.05-.38-5.69-.18C-5.75-.15-5.78-.1-5.76-.05Z";
-  const LOWER_GUM = "M-5.39-.69C-4.64-.8-3.86-.84-3.05-.78C-2.37-.74-1.75-.62-1.18-.44C-1.25-.51-1.34-.58-1.47-.64C-2-.84-2.51-.93-3.08-.96C-3.87-1.01-4.65-.94-5.31-.81C-5.38-.79-5.42-.74-5.39-.69Z";
-  // Broad, curved roots and off-axis tips make the teeth read as individual anatomy.
-  const TEETH = "M-5.64-.1C-5.58-.31-5.51-.72-5.22-.95C-5.12-.61-5.1-.34-5.13-.12Z M-4.98-.25C-4.91-.4-4.82-.61-4.61-.71C-4.56-.5-4.59-.34-4.61-.22Z M-4.42-.34C-4.34-.52-4.18-.8-3.92-.88C-3.89-.6-3.94-.43-3.99-.31Z M-3.67-.38C-3.57-.49-3.45-.63-3.27-.68C-3.26-.5-3.31-.39-3.35-.33Z M-2.99-.38C-2.9-.58-2.73-.83-2.49-.9C-2.47-.65-2.54-.47-2.61-.35Z M-2.16-.31C-2.08-.43-1.96-.55-1.8-.58C-1.81-.44-1.86-.34-1.9-.27Z M-5.09-.73C-5.02-.52-4.86-.27-4.63-.14C-4.57-.4-4.62-.6-4.69-.77Z M-3.83-.84C-3.74-.58-3.55-.25-3.29-.11C-3.24-.45-3.31-.69-3.4-.87Z M-2.61-.76C-2.52-.58-2.35-.36-2.14-.26C-2.12-.5-2.2-.67-2.29-.8Z";
-  const EYE_SOCKET = "M-4.06 1.18C-3.65 1.43-2.83 1.4-2.31 1.08C-2.07 .93-2.06 .67-2.28 .5C-2.76 .32-3.49 .39-3.91 .65C-4.13 .79-4.2 1.03-4.06 1.18Z";
-  const EYE = "M-3.82 .95C-3.45 1.08-2.91 1.03-2.58 .82C-2.87 .65-3.36 .63-3.72 .76Z";
-  const BROW = "M-4.16 1.38C-3.73 1.65-2.89 1.59-2.18 1.13C-2.34 1.32-2.68 1.43-3.08 1.45C-3.49 1.47-3.83 1.38-4.07 1.21C-4.15 1.24-4.19 1.31-4.16 1.38Z";
-  const SKULL_SCALES = "M-5.45 .34Q-5.17 .57-4.86 .42M-4.85 .58Q-4.53 .83-4.18 .65M-4.15 .79Q-3.8 1.01-3.45 .82M-3.28 1.17Q-2.95 1.38-2.62 1.18M-2.1 1.58Q-1.78 1.74-1.48 1.49M-1.73 .43Q-1.4 .66-1.08 .43M-2.31 .18Q-1.99 .39-1.67 .19M-1.18 .07Q-.88 .29-.57 .08M-5.15 .12Q-4.89 .31-4.63 .18M-3.78 .15Q-3.48 .35-3.18 .17M-2.05-.02Q-1.77 .14-1.5-.01";
-  const SNOUT_HIGHLIGHT = "M-5.9 .28C-5.38 .61-4.86 .78-4.3 .84C-3.77 1.05-3.24 1.14-2.78 1.25";
-  // Two smooth ribbons curve away from the muzzle and converge to hair-fine tips.
-  const WHISK = "M-5.52 .48C-6.3 .92-7.05 .72-7.82 1.16C-8.56 1.59-9.22 1.49-9.82 1.86C-9.24 1.43-8.58 1.44-7.88 1.02C-7.06 .54-6.31 .72-5.46 .34Z M-5.6 .02C-6.44-.38-7.2-.15-7.98-.56C-8.74-.97-9.4-.76-10.02-1.22C-9.41-.72-8.78-.9-8.05-.43C-7.25 .06-6.48-.18-5.56 .14Z";
   const FORELEG = "M-.28 .68C-.12 1.05 .08 1.22 .37 1.32L.64 1.55L.51 1.84L.16 1.78L-.08 1.51L-.51 1.34L-.72 .96Z";
   const CLAWS = "M.5 1.73L.88 1.91M.45 1.68L.69 2.04M.32 1.7L.36 2.09";
   // Three nested, asymmetric envelopes create a white-hot jet with torn, dangerous edges.
@@ -177,21 +148,6 @@
       <linearGradient id="${id}-head" x1="0" y1="0" x2="0" y2="1">
         <stop class="body-lit" offset="0"/><stop class="body-mid" offset=".44"/><stop class="body-deep" offset="1"/>
       </linearGradient>
-      <linearGradient id="${id}-head-top" x1="0" y1="0" x2="0" y2="1">
-        <stop class="head-top-hot" offset="0"/><stop class="head-top-mid" offset=".58"/><stop class="head-top-edge" offset="1"/>
-      </linearGradient>
-      <linearGradient id="${id}-jaw" x1="0" y1="0" x2="0" y2="1">
-        <stop class="jaw-lit" offset="0"/><stop class="jaw-deep" offset="1"/>
-      </linearGradient>
-      <linearGradient id="${id}-horn" x1="0" y1="0" x2="1" y2="1">
-        <stop class="horn-base" offset="0"/><stop class="horn-tip" offset="1"/>
-      </linearGradient>
-      <linearGradient id="${id}-brow" x1="0" y1="0" x2="0" y2="1">
-        <stop class="brow-lit" offset="0"/><stop class="brow-deep" offset="1"/>
-      </linearGradient>
-      <radialGradient id="${id}-socket" cx="45%" cy="42%" r="68%">
-        <stop class="socket-deep" offset="0"/><stop class="socket-edge" offset="1"/>
-      </radialGradient>
       <linearGradient id="${id}-fire-outer" x1="0" y1="0" x2="1" y2="0">
         <stop class="fire-red" offset="0"/><stop class="fire-orange" offset=".58"/><stop class="fire-gold" offset="1"/>
       </linearGradient>
@@ -534,9 +490,23 @@
   function start(root) {
     stop();
     root.querySelectorAll(".map").forEach(map => {
-      const ro = new ResizeObserver(() => layout(map));
+      // layout() rewrites the map's entire SVG, gradients and filters included. A drag-resize
+      // fires the observer on every frame, so coalesce to one rebuild per frame and skip
+      // entirely when the width has not actually changed (height-only reflows, scrollbars).
+      let queued = 0, lastW = -1;
+      const ro = new ResizeObserver(() => {
+        if (queued) return;
+        queued = requestAnimationFrame(() => {
+          queued = 0;
+          const w = map.clientWidth;
+          if (w === lastW) return;
+          lastW = w;
+          layout(map);
+        });
+      });
       ro.observe(map);
       observers.push(ro);
+      lastW = map.clientWidth;
       layout(map);
     });
   }

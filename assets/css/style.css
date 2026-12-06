@@ -36,17 +36,6 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 .map .body-deep{stop-color:color-mix(in srgb,var(--track) 7%,#020b06)}
 .map .back-lit{stop-color:color-mix(in srgb,var(--track) 25%,var(--hide))}
 .map .back-deep{stop-color:color-mix(in srgb,var(--track) 5%,#000402)}
-.map .head-top-hot{stop-color:color-mix(in srgb,var(--track) 28%,#d7e6a8)}
-.map .head-top-mid{stop-color:color-mix(in srgb,var(--track) 18%,#52783d)}
-.map .head-top-edge{stop-color:color-mix(in srgb,var(--track) 10%,#142516)}
-.map .jaw-lit{stop-color:color-mix(in srgb,var(--track) 64%,var(--hide))}
-.map .jaw-deep{stop-color:color-mix(in srgb,var(--track) 18%,var(--hide))}
-.map .horn-base{stop-color:color-mix(in srgb,var(--track) 62%,var(--hide))}
-.map .horn-tip{stop-color:color-mix(in srgb,var(--track) 32%,var(--belly))}
-.map .brow-lit{stop-color:color-mix(in srgb,var(--track) 44%,var(--belly));stop-opacity:.5}
-.map .brow-deep{stop-color:color-mix(in srgb,var(--track) 18%,var(--hide));stop-opacity:.82}
-.map .socket-deep{stop-color:color-mix(in srgb,#000 92%,var(--track))}
-.map .socket-edge{stop-color:color-mix(in srgb,var(--track) 8%,#10150f)}
 .map .fire-red{stop-color:#850500}.map .fire-orange{stop-color:#ff2900}.map .fire-gold{stop-color:#ffc000}.map .fire-white{stop-color:#fffef1}
 .map .road{stroke:color-mix(in srgb,var(--ink) 52%,transparent);stroke-width:1.45;stroke-linejoin:round}
 .map .belly{fill:color-mix(in srgb,var(--track) 22%,var(--belly));stroke:none;opacity:.94}
