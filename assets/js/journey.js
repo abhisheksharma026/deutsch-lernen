@@ -5,8 +5,23 @@
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const STEPS = 18; // curve samples per segment
+  // Clearance envelope shared by the anatomy generators and by the label placer, so new
+  // extremities can never grow outside the radius bodyPenalty() reserves for them.
+  const BODY_ENVELOPE = Object.freeze({ dorsal: 3.18, ventral: 2.28 });
   const FORELEG = "M-.28 .68C-.12 1.05 .08 1.22 .37 1.32L.64 1.55L.51 1.84L.16 1.78L-.08 1.51L-.51 1.34L-.72 .96Z";
-  const CLAWS = "M.5 1.73L.88 1.91M.45 1.68L.69 2.04M.32 1.7L.36 2.09";
+  const CLAW_RAYS = Object.freeze([
+    [.5, 1.73, .88, 1.91],
+    [.45, 1.68, .69, 2.04],
+    [.32, 1.7, .36, 2.09]
+  ]);
+
+  function claws(seed) {
+    return CLAW_RAYS.map(([x1, y1, x2, y2], i) => {
+      const reach = .72 + rnd(seed + i * 7.19) * .24;
+      const ex = x1 + (x2 - x1) * reach, ey = y1 + (y2 - y1) * reach;
+      return `M${x1} ${y1}L${ex.toFixed(3)} ${ey.toFixed(3)}`;
+    }).join("");
+  }
   // Three nested, asymmetric envelopes create a white-hot jet with torn, dangerous edges.
   const FIRE_OUTER = "M.05 .37L-.46 .6L-.82 .4L-1.25 .82L-1.2 .35L-1.78 .62L-1.62 .14L-2.28 .42L-2.02-.08L-3.58-.02L-2.78-.42L-3.28-.9L-2.31-.73L-2.02-1.4L-1.58-.72L-1.2-1.02L-.88-.46L-.34-.56L.06-.29Q-.13 .03 .05 .37Z";
   const FIRE_MID = "M.06 .25L-.44 .43L-.77 .23L-1.17 .55L-1.16 .16L-1.72 .34L-1.5-.08L-2.76-.19L-1.91-.48L-1.82-.98L-1.4-.52L-.98-.72L-.69-.34L-.25-.4L.06-.18Q-.09 .03 .06 .25Z";
@@ -23,7 +38,21 @@
   const HD_TOP = "M-.5 1.52C-1.3 1.78-2.1 1.8-2.86 1.48C-3.56 1.4-4.58 1.26-5.4 .98C-5.46 1.12-5.1 1.24-4.5 1.36C-3.5 1.56-2.1 1.7-1.2 1.64Z";
   const HD_SHADOW = "M-1.92 .1C-1.3 .34-.6 .7 0 1.02L0 1.3C-.66 .96-1.4 .6-2.06 .38C-2.5 .24-2.96 .18-3.4 .18C-2.9 .06-2.36-.02-1.92 .1Z";
   const HD_MOUTH = "M-6.0 .02C-5.3-.1-4.4-.2-3.6-.2C-2.9-.2-2.3-.1-1.9 .08C-2.6-.44-3.84-.92-5.1-1.02C-5.66-1.06-5.96-.92-6.0-.72Z";
-  const HD_TEETH = "M-5.82-.08L-5.66-.52L-5.5-.1ZM-5.3-.14L-5.18-.44L-5.04-.15ZM-4.78-.18L-4.68-.4L-4.56-.18ZM-4.22-.2L-4.14-.36L-4.04-.19ZM-3.62-.2L-3.55-.33L-3.46-.19ZM-3.0-.18L-2.94-.3L-2.86-.17ZM-5.52-.46L-5.38-.14L-5.24-.45ZM-4.92-.52L-4.8-.24L-4.68-.5ZM-4.26-.54L-4.16-.3L-4.04-.52ZM-3.5-.52L-3.4-.32L-3.3-.5ZM-2.74-.44L-2.66-.28L-2.56-.42Z";
+  // Teeth vary in height, width, lean, and occasionally go missing. A row of identical
+  // triangles was the loudest remaining cartoon cue on the head.
+  function teeth(seed) {
+    const rows = [
+      { dir: -1, teeth: [[-5.66,-.09,.43,.16],[-5.18,-.145,.29,.13],[-4.68,-.18,.21,.11],[-4.14,-.195,.16,.09],[-3.54,-.195,.13,.08],[-2.94,-.175,.12,.07]] },
+      { dir: 1, teeth: [[-5.38,-.455,.31,.14],[-4.8,-.51,.27,.12],[-4.16,-.53,.22,.11],[-3.4,-.51,.19,.1],[-2.66,-.43,.15,.09]] }
+    ];
+    return rows.flatMap((row, r) => row.teeth.map(([x, y, h, w], i) => {
+      const key = seed + r * 103 + i * 13.7;
+      if (i > 0 && rnd(key + .31) < .1) return "";
+      const height = h * (.72 + rnd(key + 1.7) * .26), half = w * (.78 + rnd(key + 3.4) * .2);
+      const lean = (rnd(key + 5.1) - .5) * half * .34;
+      return `M${(x - half).toFixed(3)} ${y.toFixed(3)}L${(x + lean).toFixed(3)} ${(y + row.dir * height).toFixed(3)}L${(x + half).toFixed(3)} ${y.toFixed(3)}Z`;
+    })).join("");
+  }
   const HD_BROW = "M-3.46 1.34C-3.04 1.62-2.3 1.62-1.92 1.28C-2.26 1.8-3.06 1.82-3.46 1.34Z";
   const HD_EYE = "M-3.18 1.12C-2.98 1.4-2.46 1.4-2.26 1.12C-2.46 .88-2.98 .88-3.18 1.12Z";
   const HD_SCALES = "M-5.3 .68Q-5.0 .86-4.7 .7M-4.6 .86Q-4.26 1.04-3.92 .88M-3.8 1.0Q-3.48 1.16-3.16 1.0M-2.0 1.56Q-1.68 1.7-1.38 1.5M-1.9 .72Q-1.56 .9-1.24 .7M-1.3 .4Q-1.0 .58-.7 .4M-4.9 .34Q-4.6 .5-4.3 .36M-3.9 .28Q-3.58 .44-3.26 .3M-2.8 .3Q-2.5 .46-2.2 .32";
@@ -105,14 +134,18 @@
     return out;
   }
 
-  // Dorsal spikes: tall, irregular, forward-raked blades contained by the larger clearance envelope.
-  function spikes(F) {
+  // Dorsal spikes vary deterministically instead of repeating on a seven-item cycle, and
+  // reserve .1 half-width inside the dorsal envelope so labels never collide with a tip.
+  function spikes(F, seed) {
     const p = picks(F, .96), d = [];
     for (let k = 0; k < p.length - 1; k++) {
-      const a = F[p[k]], b = F[p[k + 1]], A = at(a, .98), B = at(b, .98);
-      const height = [1.78, 1.16, 1.58, 1.3, 1.92, 1.42, 2.04][k % 7];
-      const rake = [.18, .7, .31, .82, .24, .61, .4][k % 7];
-      const h = (a.w + b.w) / 2 * height, nx = (a.nx + b.nx) / 2, ny = (a.ny + b.ny) / 2;
+      const a = F[p[k]], b = F[p[k + 1]], key = seed + k * 19.37;
+      const base = .91 + rnd(key + .7) * .05;
+      const maxHeight = BODY_ENVELOPE.dorsal - base - .1;
+      const height = 1.12 + rnd(key + 2.3) * (maxHeight - 1.12);
+      const rake = .18 + rnd(key + 4.9) * .64;
+      const A = at(a, base), B = at(b, base), h = Math.min(a.w, b.w) * height;
+      const nx = (a.nx + b.nx) / 2, ny = (a.ny + b.ny) / 2;
       const px = A.x + (B.x - A.x) * rake + nx * h, py = A.y + (B.y - A.y) * rake + ny * h;
       d.push(`M${P(A)}L${px.toFixed(1)} ${py.toFixed(1)}L${P(B)}Z`);
     }
@@ -122,19 +155,34 @@
   // Belly plates: thin lines across the back.
   const plates = F => picks(F, .55).map(i => `M${P(at(F[i], -.06))}L${P(at(F[i], -.88))}`).join("");
 
-  // Curved scale seams catch the light without turning the body into a rigid road pattern.
-  const scaleMarks = F => picks(F, .88).slice(1, -1).map((i, k) => {
-    const f = F[i], a = at(f, .16), b = at(f, .78), bow = f.w * (k % 2 ? .11 : -.11);
-    return `M${P(a)}Q${((a.x + b.x) / 2 + f.dx * bow).toFixed(1)} ${((a.y + b.y) / 2 + f.dy * bow).toFixed(1)} ${P(b)}`;
-  }).join("");
+  // Scale seams vary in spacing, reach and bow, and some are skipped. Evenly spaced marks
+  // of one curvature read as a printed pattern rather than as skin. Capped at .8 half-width.
+  function scaleMarks(F, seed) {
+    return picks(F, .82).slice(1, -1).map((i, k) => {
+      const key = seed + k * 17.13;
+      if (rnd(key + .4) < .14) return "";
+      const f = F[i], inner = .12 + rnd(key + 2.1) * .12, outer = .62 + rnd(key + 4.7) * .18;
+      const a = at(f, inner), b = at(f, outer);
+      const bow = f.w * (.05 + rnd(key + 9.9) * .08) * (rnd(key + 7.3) < .5 ? -1 : 1);
+      const mx = (a.x + b.x) / 2 + f.dx * bow, my = (a.y + b.y) / 2 + f.dy * bow;
+      return `M${P(a)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${P(b)}`;
+    }).join("");
+  }
 
   // Limbs sit at two depths; the body covers their roots so they feel attached rather than pasted on.
-  function limb(F, u, side, depth, phase) {
-    const f = F[Math.round((F.length - 1) * u)], s = Math.max(f.w, 4.5);
+  // Each limb gets its own attachment point, size, twist and claw reach. All four being
+  // the same path transformed was as readable as the repeating spikes. Scale caps at .96
+  // so even the longest claw stays inside the ventral envelope after rotation.
+  function limb(F, u, side, depth, phase, seed) {
+    const attachU = Math.max(.04, Math.min(.96, u + (rnd(seed + .5) - .5) * .028));
+    const f = F[Math.round((F.length - 1) * attachU)], s = Math.max(f.w, 4.5);
+    const size = .86 + rnd(seed + 2.2) * .1, twist = (rnd(seed + 4.8) - .5) * 8;
     return `<g class="limb ${depth}" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${deg(f).toFixed(1)}) scale(${s.toFixed(2)} ${(s * side).toFixed(2)})">
       <g class="paddle" style="--p:${phase}s">
-        <path class="limb-body" d="${FORELEG}"/>
-        <path class="claws" d="${CLAWS}"/>
+        <g class="limb-anatomy" transform="rotate(${twist.toFixed(2)}) scale(${size.toFixed(3)})">
+          <path class="limb-body" d="${FORELEG}"/>
+          <path class="claws" d="${claws(seed + 11.3)}"/>
+        </g>
       </g>
     </g>`;
   }
@@ -260,7 +308,8 @@
     let penalty = 0;
     for (let i = 0; i < F.length; i += 2) {
       const f = F[i], side = (center.x - f.x) * f.nx + (center.y - f.y) * f.ny;
-      const radius = f.w * (side >= 0 ? 3.18 : 2.28) + gap, miss = radius - pointBoxDistance(f, rect);
+      const radius = f.w * (side >= 0 ? BODY_ENVELOPE.dorsal : BODY_ENVELOPE.ventral) + gap;
+      const miss = radius - pointBoxDistance(f, rect);
       if (miss > 0) penalty += miss * miss;
     }
     return penalty;
@@ -275,7 +324,7 @@
         const vx = f.nx * side + f.dx * tangentBias, vy = f.ny * side + f.dy * tangentBias;
         const vl = Math.hypot(vx, vy), ux = vx / vl, uy = vy / vl;
         const normalShare = Math.max(.55, Math.abs(ux * f.nx + uy * f.ny));
-        const radius = f.w * (side > 0 ? 3.18 : 2.28);
+        const radius = f.w * (side > 0 ? BODY_ENVELOPE.dorsal : BODY_ENVELOPE.ventral);
         const projectedHalf = Math.abs(f.nx) * size.w / 2 + Math.abs(f.ny) * size.h / 2;
         const base = (radius + projectedHalf + gap) / normalShare;
         for (let extra = 0; extra <= maxExtra; extra += 8) {
@@ -463,6 +512,9 @@
     const body = ribbon(F, 0, F.length - 1);
     const spine = "M" + F.map(f => `${f.x.toFixed(1)} ${f.y.toFixed(1)}`).join("L");
     const clip = map.dataset.uid || (map.dataset.uid = "dragon" + ++seq);
+    // data-uid persists across rebuilds, so returning to a width reproduces the same
+    // creature rather than reshuffling its anatomy on every resize.
+    const anatomySeed = Array.from(clip).reduce((h, ch) => (h * 33 + ch.charCodeAt(0)) % 104729, 5381);
 
     let svg = map.querySelector("svg");
     if (!svg) {
@@ -479,8 +531,8 @@
       ${dragonDefs(clip, L)}
       ${sky(clip, W, H, moon)}
       ${narrow ? "" : shrineMarkup}
-      ${limb(F, .18, -1, "limb-far", -0.4)}${limb(F, .52, -1, "limb-far", -3.1)}
-      <path class="spikes" d="${spikes(F)}"/>
+      ${limb(F, .18, -1, "limb-far", -0.4, anatomySeed + 101)}${limb(F, .52, -1, "limb-far", -3.1, anatomySeed + 211)}
+      <path class="spikes" d="${spikes(F, anatomySeed + 307)}"/>
       <path class="road" d="${body}" style="fill:url(#${clip}-body)" filter="url(#${clip}-body-shadow)"/>
       <path class="belly" d="${band(F, -.06, -1, 0, F.length - 1)}"/>
       <path class="back" d="${band(F, 1, -.06, 0, F.length - 1)}" style="fill:url(#${clip}-back)"/>
@@ -491,13 +543,13 @@
       <path class="shade shade-core" d="${band(F, 1, .90, 0, F.length - 1)}${band(F, -.89, -1, 0, F.length - 1)}"/>
       <path class="done" d="${upto > 0 ? ribbon(F, 0, Math.min(upto * STEPS, F.length - 1)) : ""}"/>
       <path class="plate" d="${plates(F)}"/>
-      <path class="scale-marks" d="${scaleMarks(F)}"/>
+      <path class="scale-marks" d="${scaleMarks(F, anatomySeed + 401)}"/>
       <clipPath id="${clip}"><path d="${body}"/></clipPath>
       <defs><linearGradient id="${clip}-flow" gradientUnits="userSpaceOnUse" x1="${head.x.toFixed(1)}" y1="${head.y.toFixed(1)}" x2="${tail.x.toFixed(1)}" y2="${tail.y.toFixed(1)}">
         <stop class="flow-near" offset="0"/><stop class="flow-mid" offset=".42"/><stop class="flow-far" offset="1"/>
       </linearGradient></defs>
       <g clip-path="url(#${clip})"><path class="flow" d="${spine}" stroke-dasharray="80 300" style="--d:380px;stroke:url(#${clip}-flow)"/></g>
-      ${limb(F, .18, 1, "limb-near", -1.7)}${limb(F, .52, 1, "limb-near", -4.3)}
+      ${limb(F, .18, 1, "limb-near", -1.7, anatomySeed + 503)}${limb(F, .52, 1, "limb-near", -4.3, anatomySeed + 601)}
       ${narrow ? shrineMarkup : ""}
       <g class="tail" transform="translate(${tail.x.toFixed(1)} ${tail.y.toFixed(1)}) rotate(${deg(tail).toFixed(1)}) scale(${tk} ${-tk})">
         <g class="flick"><path d="${TAIL}"/></g>
@@ -524,7 +576,7 @@
             <ellipse cx="-2.52" cy="1.62" rx=".44" ry=".32" fill="url(#${clip}-ao)"/>
             <ellipse cx="-5.72" cy=".2" rx=".58" ry=".32" fill="url(#${clip}-ao)"/>
           </g>
-          <path class="hd-tooth" d="${HD_TEETH}"/>
+          <path class="hd-tooth" d="${teeth(anatomySeed + 701)}"/>
           <path class="hd-scale" d="${HD_SCALES}"/>
           <path class="hd-brow" d="${HD_BROW}"/>
           <ellipse class="hd-socket" cx="-2.74" cy="1.14" rx=".64" ry=".44" fill="url(#${clip}-ao)"/>

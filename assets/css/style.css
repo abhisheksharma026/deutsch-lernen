@@ -31,28 +31,41 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 /* index: level map, see assets/js/journey.js */
 .map{position:relative;list-style:none;margin:12px 0 0;padding:0}
 .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.map .body-lit{stop-color:color-mix(in srgb,var(--track) 34%,#9cca68)}
-.map .body-mid{stop-color:color-mix(in srgb,var(--track) 24%,#1d5b2c)}
-.map .body-deep{stop-color:color-mix(in srgb,var(--track) 7%,#020b06)}
-.map .back-lit{stop-color:color-mix(in srgb,var(--track) 25%,var(--hide))}
-.map .back-deep{stop-color:color-mix(in srgb,var(--track) 5%,#000402)}
+/* One material for the whole creature. The head and body used to be derived from two
+   different palettes, so they read as two animals joined at the neck: the body was pulled
+   towards --track (the per-level accent, blue for A1.1) while the head kept its own greens.
+   --track is now capped at 28% in the highlights and 8% in the deep tones, so each level
+   tints the same dragon instead of recolouring it. */
+.map{
+  --dragon-lit:color-mix(in srgb,var(--track) 28%,light-dark(#789765,#6d8b5d));
+  --dragon-mid:color-mix(in srgb,var(--track) 21%,light-dark(#2f5538,#28492f));
+  --dragon-deep:color-mix(in srgb,var(--track) 8%,light-dark(#102b19,#07170e));
+  --dragon-back:color-mix(in srgb,var(--track) 14%,light-dark(#183621,#102619));
+  --dragon-belly:color-mix(in srgb,var(--track) 18%,var(--belly));
+  --dragon-detail:color-mix(in srgb,var(--track) 14%,light-dark(#d9e2b9,#9eae7e))
+}
+.map .body-lit{stop-color:var(--dragon-lit)}
+.map .body-mid{stop-color:var(--dragon-mid)}
+.map .body-deep{stop-color:var(--dragon-deep)}
+.map .back-lit{stop-color:var(--dragon-back)}
+.map .back-deep{stop-color:var(--dragon-deep)}
 .map .fire-red{stop-color:#850500}.map .fire-orange{stop-color:#ff2900}.map .fire-gold{stop-color:#ffc000}.map .fire-white{stop-color:#fffef1}
 .map .road{stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1;stroke-linejoin:round}
-.map .belly{fill:color-mix(in srgb,var(--track) 22%,var(--belly));stroke:none;opacity:.94}
+.map .belly{fill:var(--dragon-belly);stroke:none;opacity:.94}
 .map .back{stroke:none;opacity:1}
-.map .sheen{fill:color-mix(in srgb,#efffe6 31%,transparent);stroke:none}
+.map .sheen{fill:color-mix(in srgb,var(--dragon-detail) 31%,transparent);stroke:none}
 .map .sheen-wide{opacity:.17}.map .sheen-mid{opacity:.24}.map .sheen-core{opacity:.3}
 .map .shade{fill:color-mix(in srgb,#000302 82%,transparent);stroke:none}
 .map .shade-soft{opacity:.42}.map .shade-core{opacity:.6}
 .map .done{fill:var(--track);opacity:.22}
-.map .spikes{fill:color-mix(in srgb,var(--track) 9%,#03150a);stroke:color-mix(in srgb,var(--ink) 53%,transparent);stroke-width:.9;stroke-linejoin:miter}
-.map .plate{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.3;stroke-linecap:round}
-.map .scale-marks{fill:none;stroke:color-mix(in srgb,#d9ffd0 31%,transparent);stroke-width:1;stroke-linecap:round;opacity:.68}
-.map .limb-body{fill:color-mix(in srgb,var(--track) 14%,#347c3e);stroke:color-mix(in srgb,var(--ink) 31%,transparent);stroke-width:.085;stroke-linejoin:round}
+.map .spikes{fill:var(--dragon-back);stroke:color-mix(in srgb,var(--ink) 53%,transparent);stroke-width:.9;stroke-linejoin:miter}
+.map .plate{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 62%,transparent);stroke-width:1.3;stroke-linecap:round}
+.map .scale-marks{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 72%,transparent);stroke-width:1;stroke-linecap:round;opacity:.68}
+.map .limb-body{fill:var(--dragon-mid);stroke:color-mix(in srgb,var(--ink) 31%,transparent);stroke-width:.085;stroke-linejoin:round}
 .map .limb-far{opacity:.52}.map .limb-near{opacity:.96}
 .map .claws{fill:none;stroke:color-mix(in srgb,#f0dec0 72%,var(--ink));stroke-width:.09;stroke-linecap:round}
-.map .tail path{fill:color-mix(in srgb,var(--track) 14%,#286c37);stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:.3;stroke-linejoin:round}
-.map .head .face-detail,.map .head .tendons{fill:none;stroke:color-mix(in srgb,#d9ffd0 38%,transparent);stroke-width:.06;stroke-linecap:round}
+.map .tail path{fill:var(--dragon-mid);stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:.3;stroke-linejoin:round}
+.map .head .face-detail,.map .head .tendons{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 38%,transparent);stroke-width:.06;stroke-linecap:round}
 @keyframes whisk{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-3deg) scaleY(1.12)}}
 .map .fire path{stroke:none}
 .map .fire .flame-outer{opacity:1;transform-box:fill-box;transform-origin:right center;animation:flame-outer .82s cubic-bezier(.45,.05,.55,.95) infinite}
@@ -199,21 +212,21 @@ footer p{margin:0 0 8px;max-width:80ch}
 .coffee canvas{position:absolute;inset:0;width:100%;height:100%}
 .coffee-probe{position:absolute;width:0;height:0;color:var(--crema);background:var(--coffee);border-top:0 solid var(--stream)}
 /* drawn dragon head: tonal planes rather than assembled outlined parts */
-.map .hd-skull{fill:color-mix(in srgb,var(--track) 40%,var(--hide));stroke:none}
+.map .hd-skull{fill:var(--dragon-mid);stroke:none}
 .map .hd-top{fill:color-mix(in srgb,#fff 15%,transparent);stroke:none}
 .map .hd-shadow{fill:color-mix(in srgb,#000 24%,transparent);stroke:none}
-.map .hd-jaw{fill:color-mix(in srgb,var(--track) 30%,var(--hide));stroke:none}
+.map .hd-jaw{fill:var(--dragon-mid);stroke:none}
 .map .hd-jawdark{fill:color-mix(in srgb,#000 34%,transparent);stroke:none}
-.map .hd-mouth{fill:color-mix(in srgb,#2b1016 88%,var(--hide));stroke:none}
+.map .hd-mouth{fill:color-mix(in srgb,#2b1016 88%,var(--dragon-deep));stroke:none}
 .map .hd-tooth{fill:color-mix(in srgb,#fff 86%,var(--amber));stroke:none}
-.map .hd-horn{fill:color-mix(in srgb,#6d5b3c 62%,var(--hide));stroke:none}
-.map .hd-mane{fill:color-mix(in srgb,var(--track) 18%,#05100c);stroke:none}
-.map .hd-whisk{fill:color-mix(in srgb,var(--track) 42%,var(--hide));stroke:none;transform-box:fill-box;transform-origin:right center;animation:whisk 3.6s ease-in-out infinite}
+.map .hd-horn{fill:color-mix(in srgb,#6d5b3c 62%,var(--dragon-deep));stroke:none}
+.map .hd-mane{fill:var(--dragon-deep);stroke:none}
+.map .hd-whisk{fill:var(--dragon-mid);stroke:none;transform-box:fill-box;transform-origin:right center;animation:whisk 3.6s ease-in-out infinite}
 .map .hd-eye{fill:var(--amber);stroke:none}
 .map .hd-pupil{fill:#120d08;stroke:none}
 .map .hd-brow{fill:color-mix(in srgb,#000 26%,transparent);stroke:none}
 .map .hd-nostril{fill:color-mix(in srgb,#000 48%,transparent);stroke:none}
-.map .hd-scale{fill:none;stroke:color-mix(in srgb,#000 13%,transparent);stroke-width:.05}
+.map .hd-scale{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 58%,transparent);stroke-width:.05}
 
 /* night sky behind the dragon: moon, drifting cloud bands, stars.
    Light theme keeps the same staging but reads as pale daylight haze, so the
@@ -262,9 +275,9 @@ footer p{margin:0 0 8px;max-width:80ch}
    instead of ending on a path boundary. */
 /* a wider value range than the body gradient: the head is the one place the
    modelling has to read at close zoom */
-.map .hd-key-lit{stop-color:color-mix(in srgb,var(--track) 48%,#c3dd92)}
-.map .hd-key-mid{stop-color:color-mix(in srgb,var(--track) 20%,#2c6637)}
-.map .hd-key-deep{stop-color:color-mix(in srgb,var(--track) 5%,#040f09)}
+.map .hd-key-lit{stop-color:var(--dragon-lit)}
+.map .hd-key-mid{stop-color:var(--dragon-mid)}
+.map .hd-key-deep{stop-color:var(--dragon-deep)}
 .map .hd-sheen-hot{stop-color:#fff;stop-opacity:.40}
 .map .hd-sheen-mid{stop-color:#fff;stop-opacity:.14}
 .map .hd-sheen-out{stop-color:#fff;stop-opacity:0}
@@ -272,12 +285,12 @@ footer p{margin:0 0 8px;max-width:80ch}
 .map .hd-occl-mid{stop-color:#000;stop-opacity:.22}
 .map .hd-occl-out{stop-color:#000;stop-opacity:0}
 .map .hd-form,.map .hd-core{stroke:none}
-.map .hd-form-hot{stop-color:#eaf7c9;stop-opacity:.62}
-.map .hd-form-mid{stop-color:#cfe6a4;stop-opacity:.24}
-.map .hd-form-out{stop-color:#cfe6a4;stop-opacity:0}
-.map .hd-core-deep{stop-color:#02100a;stop-opacity:.66}
-.map .hd-core-mid{stop-color:#02100a;stop-opacity:.3}
-.map .hd-core-out{stop-color:#02100a;stop-opacity:0}
+.map .hd-form-hot{stop-color:var(--dragon-detail);stop-opacity:.62}
+.map .hd-form-mid{stop-color:var(--dragon-lit);stop-opacity:.24}
+.map .hd-form-out{stop-color:var(--dragon-lit);stop-opacity:0}
+.map .hd-core-deep{stop-color:var(--dragon-deep);stop-opacity:.66}
+.map .hd-core-mid{stop-color:var(--dragon-deep);stop-opacity:.3}
+.map .hd-core-out{stop-color:var(--dragon-deep);stop-opacity:0}
 
 /* contact shadows and the eye */
 .map .ao-deep{stop-color:#000;stop-opacity:.38}
