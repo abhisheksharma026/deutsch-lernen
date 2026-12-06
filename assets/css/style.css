@@ -37,11 +37,13 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 .map .back-lit{stop-color:color-mix(in srgb,var(--track) 25%,var(--hide))}
 .map .back-deep{stop-color:color-mix(in srgb,var(--track) 5%,#000402)}
 .map .fire-red{stop-color:#850500}.map .fire-orange{stop-color:#ff2900}.map .fire-gold{stop-color:#ffc000}.map .fire-white{stop-color:#fffef1}
-.map .road{stroke:color-mix(in srgb,var(--ink) 52%,transparent);stroke-width:1.45;stroke-linejoin:round}
+.map .road{stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1;stroke-linejoin:round}
 .map .belly{fill:color-mix(in srgb,var(--track) 22%,var(--belly));stroke:none;opacity:.94}
 .map .back{stroke:none;opacity:1}
-.map .sheen{fill:color-mix(in srgb,#efffe6 31%,transparent);stroke:none;opacity:.56}
+.map .sheen{fill:color-mix(in srgb,#efffe6 31%,transparent);stroke:none}
+.map .sheen-wide{opacity:.17}.map .sheen-mid{opacity:.24}.map .sheen-core{opacity:.3}
 .map .shade{fill:color-mix(in srgb,#000302 82%,transparent);stroke:none}
+.map .shade-soft{opacity:.42}.map .shade-core{opacity:.6}
 .map .done{fill:var(--track);opacity:.22}
 .map .spikes{fill:color-mix(in srgb,var(--track) 9%,#03150a);stroke:color-mix(in srgb,var(--ink) 53%,transparent);stroke-width:.9;stroke-linejoin:miter}
 .map .plate{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.3;stroke-linecap:round}
@@ -50,32 +52,8 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 .map .limb-far{opacity:.52}.map .limb-near{opacity:.96}
 .map .claws{fill:none;stroke:color-mix(in srgb,#f0dec0 72%,var(--ink));stroke-width:.09;stroke-linecap:round}
 .map .tail path{fill:color-mix(in srgb,var(--track) 14%,#286c37);stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:.3;stroke-linejoin:round}
-.map .head .skull{stroke:color-mix(in srgb,var(--ink) 62%,transparent);stroke-width:.085;stroke-linejoin:round}
-.map .head .top-plane{stroke:color-mix(in srgb,#e9ffd7 26%,transparent);stroke-width:.045;stroke-linejoin:round}
-.map .head .under{stroke:color-mix(in srgb,var(--track) 32%,var(--hide));stroke-width:.08;stroke-linejoin:round}
-.map .head .jaw-shadow{fill:color-mix(in srgb,var(--track) 12%,var(--hide));opacity:.7}
-.map .head .jaw-hinge{fill:color-mix(in srgb,var(--track) 24%,var(--hide));stroke:none;opacity:.72}
-.map .head .cheek{fill:color-mix(in srgb,var(--track) 13%,#172718);stroke:color-mix(in srgb,var(--ink) 47%,transparent);stroke-width:.06}
-.map .head .mouth{fill:color-mix(in srgb,var(--hide) 78%,var(--die));stroke:color-mix(in srgb,var(--track) 28%,var(--ink));stroke-width:.045;stroke-linejoin:round}
-.map .head .mane{fill:color-mix(in srgb,var(--track) 8%,#041309);stroke:color-mix(in srgb,var(--ink) 52%,transparent);stroke-width:.07;stroke-linejoin:round}
-.map .head .horn{stroke:none}
-.map .head .horn-root{fill:color-mix(in srgb,var(--track) 20%,var(--hide));stroke:none;opacity:.74}
 .map .head .face-detail,.map .head .tendons{fill:none;stroke:color-mix(in srgb,#d9ffd0 38%,transparent);stroke-width:.06;stroke-linecap:round}
-.map .head .tendons{stroke:color-mix(in srgb,var(--track) 28%,var(--hide));stroke-width:.05;opacity:.58}
-.map .head .jaw-ridge{fill:none;stroke:color-mix(in srgb,var(--track) 38%,var(--hide));stroke-width:.075;stroke-linecap:round;stroke-linejoin:round}
-.map .head .skull-scales{fill:none;stroke:color-mix(in srgb,#e2ffd7 36%,transparent);stroke-width:.045;stroke-linecap:round;opacity:.85}
-.map .head .snout-highlight{fill:none;stroke:color-mix(in srgb,var(--track) 48%,var(--belly));stroke-width:.065;stroke-linecap:round;opacity:.52}
-.map .head .whisk{fill:color-mix(in srgb,var(--track) 64%,var(--hide));stroke:none;opacity:.82;transform-box:fill-box;transform-origin:right center;animation:whisk 3.6s ease-in-out infinite}
 @keyframes whisk{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-3deg) scaleY(1.12)}}
-.map .head .teeth{fill:color-mix(in srgb,var(--belly) 68%,var(--ink));stroke:color-mix(in srgb,var(--hide) 54%,transparent);stroke-width:.025;stroke-linejoin:round}
-.map .head .gum{fill:color-mix(in srgb,var(--die) 16%,var(--hide));stroke:none;opacity:.9}
-.map .head .lower-gum{opacity:.76}
-.map .head .eye-socket{stroke:color-mix(in srgb,var(--ink) 47%,transparent);stroke-width:.05}
-.map .head .eye{fill:color-mix(in srgb,#ffb000 90%,var(--bg));stroke:color-mix(in srgb,var(--ink) 88%,transparent);stroke-width:.065;stroke-linejoin:round}
-.map .head .pupil{fill:color-mix(in srgb,#000 84%,var(--die));stroke:none}
-.map .head .brow{stroke:none;opacity:.72;filter:blur(.45px)}
-.map .head .nostril-rim{fill:color-mix(in srgb,var(--track) 10%,#33452e);stroke:color-mix(in srgb,#d7e8ba 34%,transparent);stroke-width:.045}
-.map .head .nose{fill:color-mix(in srgb,#000 82%,var(--track));stroke:color-mix(in srgb,var(--ink) 48%,transparent);stroke-width:.035}
 .map .fire path{stroke:none}
 .map .fire .flame-outer{opacity:1;transform-box:fill-box;transform-origin:right center;animation:flame-outer .82s cubic-bezier(.45,.05,.55,.95) infinite}
 .map .fire .flame-mid{opacity:1;transform-box:fill-box;transform-origin:right center;animation:flame-mid .58s ease-in-out infinite alternate}
@@ -90,7 +68,10 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 @keyframes flame-tongue{from{transform:rotate(-2deg) scaleY(.86);opacity:.5}to{transform:rotate(4deg) scaleY(1.13);opacity:.88}}
 @keyframes embers{0%{transform:translate(0,0) scale(.7);opacity:0}25%{opacity:.9}100%{transform:translate(-.28px,-.42px) scale(.2);opacity:0}}
 /* the dragon is alive: light runs down the spine while the head and whiskers move with its breath */
-.map .flow{fill:none;stroke:var(--track);stroke-width:64;stroke-linecap:round;opacity:.4;filter:blur(9px);animation:flow 4.2s linear infinite}
+.map .flow{fill:none;stroke-width:46;stroke-linecap:round;opacity:.5;filter:blur(8px);animation:flow 4.2s linear infinite}
+.map .flow-near{stop-color:var(--track);stop-opacity:.5}
+.map .flow-mid{stop-color:var(--track);stop-opacity:.22}
+.map .flow-far{stop-color:var(--track);stop-opacity:0}
 @keyframes flow{from{stroke-dashoffset:0}to{stroke-dashoffset:calc(var(--d) * -1)}}
 .map .head .sway{transform-box:fill-box;transform-origin:right center;animation:sway 5.4s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}

@@ -482,13 +482,19 @@
       <path class="road" d="${body}" style="fill:url(#${clip}-body)" filter="url(#${clip}-body-shadow)"/>
       <path class="belly" d="${band(F, -.06, -1, 0, F.length - 1)}"/>
       <path class="back" d="${band(F, 1, -.06, 0, F.length - 1)}" style="fill:url(#${clip}-back)"/>
-      <path class="sheen" d="${band(F, .62, .34, 0, F.length - 1)}"/>
-      <path class="shade" d="${band(F, 1, .88, 0, F.length - 1)}${band(F, -.86, -1, 0, F.length - 1)}"/>
+      <path class="sheen sheen-wide" d="${band(F, .74, .22, 0, F.length - 1)}"/>
+      <path class="sheen sheen-mid" d="${band(F, .66, .30, 0, F.length - 1)}"/>
+      <path class="sheen sheen-core" d="${band(F, .58, .38, 0, F.length - 1)}"/>
+      <path class="shade shade-soft" d="${band(F, 1, .80, 0, F.length - 1)}${band(F, -.78, -1, 0, F.length - 1)}"/>
+      <path class="shade shade-core" d="${band(F, 1, .90, 0, F.length - 1)}${band(F, -.89, -1, 0, F.length - 1)}"/>
       <path class="done" d="${upto > 0 ? ribbon(F, 0, Math.min(upto * STEPS, F.length - 1)) : ""}"/>
       <path class="plate" d="${plates(F)}"/>
       <path class="scale-marks" d="${scaleMarks(F)}"/>
       <clipPath id="${clip}"><path d="${body}"/></clipPath>
-      <g clip-path="url(#${clip})"><path class="flow" d="${spine}" stroke-dasharray="80 300" style="--d:380px"/></g>
+      <defs><linearGradient id="${clip}-flow" gradientUnits="userSpaceOnUse" x1="${head.x.toFixed(1)}" y1="${head.y.toFixed(1)}" x2="${tail.x.toFixed(1)}" y2="${tail.y.toFixed(1)}">
+        <stop class="flow-near" offset="0"/><stop class="flow-mid" offset=".42"/><stop class="flow-far" offset="1"/>
+      </linearGradient></defs>
+      <g clip-path="url(#${clip})"><path class="flow" d="${spine}" stroke-dasharray="80 300" style="--d:380px;stroke:url(#${clip}-flow)"/></g>
       ${limb(F, .18, 1, "limb-near")}${limb(F, .52, 1, "limb-near")}
       ${narrow ? shrineMarkup : ""}
       <g class="tail" transform="translate(${tail.x.toFixed(1)} ${tail.y.toFixed(1)}) rotate(${deg(tail).toFixed(1)}) scale(${tk} ${-tk})">
