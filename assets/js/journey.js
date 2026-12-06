@@ -129,11 +129,13 @@
   }).join("");
 
   // Limbs sit at two depths; the body covers their roots so they feel attached rather than pasted on.
-  function limb(F, u, side, depth) {
+  function limb(F, u, side, depth, phase) {
     const f = F[Math.round((F.length - 1) * u)], s = Math.max(f.w, 4.5);
     return `<g class="limb ${depth}" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${deg(f).toFixed(1)}) scale(${s.toFixed(2)} ${(s * side).toFixed(2)})">
-      <path class="limb-body" d="${FORELEG}"/>
-      <path class="claws" d="${CLAWS}"/>
+      <g class="paddle" style="--p:${phase}s">
+        <path class="limb-body" d="${FORELEG}"/>
+        <path class="claws" d="${CLAWS}"/>
+      </g>
     </g>`;
   }
 
@@ -477,7 +479,7 @@
       ${dragonDefs(clip, L)}
       ${sky(clip, W, H, moon)}
       ${narrow ? "" : shrineMarkup}
-      ${limb(F, .18, -1, "limb-far")}${limb(F, .52, -1, "limb-far")}
+      ${limb(F, .18, -1, "limb-far", -0.4)}${limb(F, .52, -1, "limb-far", -3.1)}
       <path class="spikes" d="${spikes(F)}"/>
       <path class="road" d="${body}" style="fill:url(#${clip}-body)" filter="url(#${clip}-body-shadow)"/>
       <path class="belly" d="${band(F, -.06, -1, 0, F.length - 1)}"/>
@@ -495,10 +497,10 @@
         <stop class="flow-near" offset="0"/><stop class="flow-mid" offset=".42"/><stop class="flow-far" offset="1"/>
       </linearGradient></defs>
       <g clip-path="url(#${clip})"><path class="flow" d="${spine}" stroke-dasharray="80 300" style="--d:380px;stroke:url(#${clip}-flow)"/></g>
-      ${limb(F, .18, 1, "limb-near")}${limb(F, .52, 1, "limb-near")}
+      ${limb(F, .18, 1, "limb-near", -1.7)}${limb(F, .52, 1, "limb-near", -4.3)}
       ${narrow ? shrineMarkup : ""}
       <g class="tail" transform="translate(${tail.x.toFixed(1)} ${tail.y.toFixed(1)}) rotate(${deg(tail).toFixed(1)}) scale(${tk} ${-tk})">
-        <path d="${TAIL}"/>
+        <g class="flick"><path d="${TAIL}"/></g>
       </g>
       <g class="head" transform="translate(${head.x.toFixed(1)} ${head.y.toFixed(1)}) rotate(${deg(head).toFixed(1)}) scale(${hk} ${-hk})" filter="url(#${clip}-body-shadow)">
         <g class="sway">

@@ -75,7 +75,7 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 @keyframes flow{from{stroke-dashoffset:0}to{stroke-dashoffset:calc(var(--d) * -1)}}
 .map .head .sway{transform-box:fill-box;transform-origin:right center;animation:sway 5.4s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}
-@media(prefers-reduced-motion:reduce){.map .flow,.map .head .sway,.map .head .whisk,.map .fire .flame-outer,.map .fire .flame-mid,.map .fire .flame-tongue,.map .fire .embers circle{animation:none}}
+@media(prefers-reduced-motion:reduce){.map .flow,.map .head .sway,.map .hd-whisk,.map .tail .flick,.map .limb .paddle,.map .fire .flame-outer,.map .fire .flame-mid,.map .fire .flame-tongue,.map .fire .embers circle{animation:none}}
 .map{--shrine-wood:light-dark(#73431f,#9a6537);--shrine-dark:light-dark(#33231c,#171313);--shrine-plaster:light-dark(#e8dcc5,#71675b);--shrine-vermilion:light-dark(#9d3025,#cf5c4d);--shrine-stone:light-dark(#80766c,#69645e);--shrine-light:light-dark(#d68b12,#ffc24a)}
 .map .shrine-glow-core{stop-color:color-mix(in srgb,var(--shrine-light) 70%,#fff7c2);stop-opacity:.92}
 .map .shrine-glow-mid{stop-color:var(--shrine-light);stop-opacity:.42}
@@ -208,7 +208,7 @@ footer p{margin:0 0 8px;max-width:80ch}
 .map .hd-tooth{fill:color-mix(in srgb,#fff 86%,var(--amber));stroke:none}
 .map .hd-horn{fill:color-mix(in srgb,#6d5b3c 62%,var(--hide));stroke:none}
 .map .hd-mane{fill:color-mix(in srgb,var(--track) 18%,#05100c);stroke:none}
-.map .hd-whisk{fill:color-mix(in srgb,var(--track) 42%,var(--hide));stroke:none}
+.map .hd-whisk{fill:color-mix(in srgb,var(--track) 42%,var(--hide));stroke:none;transform-box:fill-box;transform-origin:right center;animation:whisk 3.6s ease-in-out infinite}
 .map .hd-eye{fill:var(--amber);stroke:none}
 .map .hd-pupil{fill:#120d08;stroke:none}
 .map .hd-brow{fill:color-mix(in srgb,#000 26%,transparent);stroke:none}
@@ -290,3 +290,12 @@ footer p{margin:0 0 8px;max-width:80ch}
 .map .iris-rim{stop-color:#6d3c05}
 .map .hd-lid{fill:color-mix(in srgb,#000 42%,transparent);stroke:none}
 .map .hd-spec{fill:#fffdf2;opacity:.9}
+
+/* The body itself cannot undulate: the numbered stops are HTML positioned over the
+   map, so a moving body would slide out from under its own labels. The parts that
+   carry no stops can move freely, and that is enough to read as alive. Each rotates
+   about its attachment point (local 0 0), not its own centre. */
+.map .tail .flick{transform-origin:0 0;animation:tail-flick 6.4s ease-in-out infinite alternate}
+@keyframes tail-flick{from{transform:rotate(-3.2deg)}to{transform:rotate(3.6deg)}}
+.map .limb .paddle{transform-origin:0 0;animation:paddle 4.8s ease-in-out var(--p,0s) infinite alternate}
+@keyframes paddle{from{transform:rotate(-4.5deg)}to{transform:rotate(4deg)}}
