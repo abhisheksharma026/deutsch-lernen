@@ -170,6 +170,12 @@
       <radialGradient id="${id}-hd-core" gradientUnits="userSpaceOnUse" cx="${(HD_CX - L.x * 2.6).toFixed(2)}" cy="${(HD_CY - L.y * 1.9).toFixed(2)}" r="4.1">
         <stop class="hd-core-deep" offset="0"/><stop class="hd-core-mid" offset=".5"/><stop class="hd-core-out" offset="1"/>
       </radialGradient>
+      <radialGradient id="${id}-ao">
+        <stop class="ao-deep" offset="0"/><stop class="ao-mid" offset=".52"/><stop class="ao-out" offset="1"/>
+      </radialGradient>
+      <radialGradient id="${id}-iris" gradientUnits="userSpaceOnUse" cx="-2.82" cy="1.2" r=".58">
+        <stop class="iris-hot" offset="0"/><stop class="iris-mid" offset=".45"/><stop class="iris-rim" offset="1"/>
+      </radialGradient>
       <linearGradient id="${id}-hd-occl" gradientUnits="userSpaceOnUse" ${lightAxis(L, -1)}>
         <stop class="hd-occl-deep" offset="0"/><stop class="hd-occl-mid" offset=".42"/><stop class="hd-occl-out" offset=".9"/>
       </linearGradient>
@@ -503,11 +509,21 @@
           <path class="hd-core" d="${HD_JAW}" style="fill:url(#${clip}-hd-core)"/>
           <path class="hd-top" d="${HD_TOP}" style="fill:url(#${clip}-hd-sheen)"/>
           <path class="hd-shadow" d="${HD_SHADOW}" style="fill:url(#${clip}-hd-occl)"/>
+          <g class="hd-ao">
+            <ellipse cx="-1.55" cy=".42" rx=".92" ry=".5" transform="rotate(-14 -1.55 .42)" fill="url(#${clip}-ao)"/>
+            <ellipse cx=".12" cy=".72" rx=".78" ry="1.05" fill="url(#${clip}-ao)"/>
+            <ellipse cx="-1.82" cy="1.78" rx=".52" ry=".38" fill="url(#${clip}-ao)"/>
+            <ellipse cx="-2.52" cy="1.62" rx=".44" ry=".32" fill="url(#${clip}-ao)"/>
+            <ellipse cx="-5.72" cy=".2" rx=".58" ry=".32" fill="url(#${clip}-ao)"/>
+          </g>
           <path class="hd-tooth" d="${HD_TEETH}"/>
           <path class="hd-scale" d="${HD_SCALES}"/>
           <path class="hd-brow" d="${HD_BROW}"/>
-          <path class="hd-eye" d="${HD_EYE}"/>
+          <ellipse class="hd-socket" cx="-2.74" cy="1.14" rx=".64" ry=".44" fill="url(#${clip}-ao)"/>
+          <path class="hd-eye" d="${HD_EYE}" style="fill:url(#${clip}-iris)"/>
           <ellipse class="hd-pupil" cx="-2.72" cy="1.12" rx=".05" ry=".17"/>
+          <path class="hd-lid" d="M-3.18 1.12C-2.98 1.4-2.46 1.4-2.26 1.12C-2.5 1.31-2.94 1.31-3.18 1.12Z"/>
+          <circle class="hd-spec" cx="${(-2.72 + L.x * .17).toFixed(2)}" cy="${(1.14 + L.y * .17).toFixed(2)}" r=".055"/>
           <path class="hd-nostril" d="${HD_NOSTRIL}"/>
           <g class="fire" transform="translate(-5.68 -.32) rotate(-3) scale(${fl.toFixed(2)})" filter="url(#${clip}-fire-glow)">
             <path class="flame-outer" d="${FIRE_OUTER}" style="fill:url(#${clip}-fire-outer)"/>

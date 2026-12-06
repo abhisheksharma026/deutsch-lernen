@@ -297,3 +297,15 @@ footer p{margin:0 0 8px;max-width:80ch}
 .map .hd-core-deep{stop-color:#02100a;stop-opacity:.66}
 .map .hd-core-mid{stop-color:#02100a;stop-opacity:.3}
 .map .hd-core-out{stop-color:#02100a;stop-opacity:0}
+
+/* contact shadows and the eye */
+.map .ao-deep{stop-color:#000;stop-opacity:.38}
+.map .ao-mid{stop-color:#000;stop-opacity:.14}
+.map .ao-out{stop-color:#000;stop-opacity:0}
+.map .hd-ao ellipse{stroke:none}
+.map .hd-socket{stroke:none}
+.map .iris-hot{stop-color:#ffd24a}
+.map .iris-mid{stop-color:#e09410}
+.map .iris-rim{stop-color:#6d3c05}
+.map .hd-lid{fill:color-mix(in srgb,#000 42%,transparent);stroke:none}
+.map .hd-spec{fill:#fffdf2;opacity:.9}
