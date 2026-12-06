@@ -275,3 +275,25 @@ footer p{margin:0 0 8px;max-width:80ch}
 @media (prefers-reduced-motion:reduce){
   .map .cloud,.map .stars circle{animation:none}
 }
+
+/* head light field: one axis, pointed at the moon (see headLight() in journey.js).
+   These replace the flat white/black overlay planes, so the terminator fades
+   instead of ending on a path boundary. */
+/* a wider value range than the body gradient: the head is the one place the
+   modelling has to read at close zoom */
+.map .hd-key-lit{stop-color:color-mix(in srgb,var(--track) 48%,#c3dd92)}
+.map .hd-key-mid{stop-color:color-mix(in srgb,var(--track) 20%,#2c6637)}
+.map .hd-key-deep{stop-color:color-mix(in srgb,var(--track) 5%,#040f09)}
+.map .hd-sheen-hot{stop-color:#fff;stop-opacity:.40}
+.map .hd-sheen-mid{stop-color:#fff;stop-opacity:.14}
+.map .hd-sheen-out{stop-color:#fff;stop-opacity:0}
+.map .hd-occl-deep{stop-color:#000;stop-opacity:.6}
+.map .hd-occl-mid{stop-color:#000;stop-opacity:.22}
+.map .hd-occl-out{stop-color:#000;stop-opacity:0}
+.map .hd-form,.map .hd-core{stroke:none}
+.map .hd-form-hot{stop-color:#eaf7c9;stop-opacity:.62}
+.map .hd-form-mid{stop-color:#cfe6a4;stop-opacity:.24}
+.map .hd-form-out{stop-color:#cfe6a4;stop-opacity:0}
+.map .hd-core-deep{stop-color:#02100a;stop-opacity:.66}
+.map .hd-core-mid{stop-color:#02100a;stop-opacity:.3}
+.map .hd-core-out{stop-color:#02100a;stop-opacity:0}

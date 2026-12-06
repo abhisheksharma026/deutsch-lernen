@@ -137,8 +137,42 @@
     </g>`;
   }
 
-  function dragonDefs(id) {
+  // The head group is translate(head) rotate(deg) scale(hk,-hk). To light it from the
+  // moon, the map-space vector head->moon has to come back into head-local units: undo
+  // the rotation, then undo the mirrored scale. Every head gradient is then laid out
+  // along this one axis, so the skull, jaw and muzzle share a single light field instead
+  // of each path restarting its own.
+  function headLight(head, moon, hk) {
+    const a = -Math.atan2(head.dy, head.dx), mx = moon.x - head.x, my = moon.y - head.y;
+    const lx = (mx * Math.cos(a) - my * Math.sin(a)) / hk;
+    const ly = -(mx * Math.sin(a) + my * Math.cos(a)) / hk;
+    const len = Math.hypot(lx, ly) || 1;
+    return { x: lx / len, y: ly / len };
+  }
+
+  // Head bounding box in local units, used to span the gradients across it.
+  const HD_CX = -3.1, HD_CY = .55, HD_R = 5.4;
+  const lightAxis = (L, sign = 1) =>
+    `x1="${(HD_CX + L.x * HD_R * sign).toFixed(2)}" y1="${(HD_CY + L.y * HD_R * sign).toFixed(2)}" ` +
+    `x2="${(HD_CX - L.x * HD_R * sign).toFixed(2)}" y2="${(HD_CY - L.y * HD_R * sign).toFixed(2)}"`;
+
+  function dragonDefs(id, L) {
     return `<defs>
+      <linearGradient id="${id}-hd-key" gradientUnits="userSpaceOnUse" ${lightAxis(L)}>
+        <stop class="hd-key-lit" offset="0"/><stop class="hd-key-mid" offset=".44"/><stop class="hd-key-deep" offset="1"/>
+      </linearGradient>
+      <linearGradient id="${id}-hd-sheen" gradientUnits="userSpaceOnUse" ${lightAxis(L)}>
+        <stop class="hd-sheen-hot" offset="0"/><stop class="hd-sheen-mid" offset=".38"/><stop class="hd-sheen-out" offset=".8"/>
+      </linearGradient>
+      <radialGradient id="${id}-hd-form" gradientUnits="userSpaceOnUse" cx="${(HD_CX + L.x * 2).toFixed(2)}" cy="${(HD_CY + L.y * 1.4).toFixed(2)}" r="2.9">
+        <stop class="hd-form-hot" offset="0"/><stop class="hd-form-mid" offset=".44"/><stop class="hd-form-out" offset="1"/>
+      </radialGradient>
+      <radialGradient id="${id}-hd-core" gradientUnits="userSpaceOnUse" cx="${(HD_CX - L.x * 2.6).toFixed(2)}" cy="${(HD_CY - L.y * 1.9).toFixed(2)}" r="4.1">
+        <stop class="hd-core-deep" offset="0"/><stop class="hd-core-mid" offset=".5"/><stop class="hd-core-out" offset="1"/>
+      </radialGradient>
+      <linearGradient id="${id}-hd-occl" gradientUnits="userSpaceOnUse" ${lightAxis(L, -1)}>
+        <stop class="hd-occl-deep" offset="0"/><stop class="hd-occl-mid" offset=".42"/><stop class="hd-occl-out" offset=".9"/>
+      </linearGradient>
       <linearGradient id="${id}-body" x1="0" y1="0" x2="0" y2="1">
         <stop class="body-lit" offset="0"/><stop class="body-mid" offset=".4"/><stop class="body-deep" offset="1"/>
       </linearGradient>
@@ -432,9 +466,9 @@
     // Wide: the body runs up to the torii in front of the shrine. Narrow: it drops in from
     // above, so the shrine is drawn over it and the body simply disappears behind the steps.
     const shrineMarkup = `<g class="shrine" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${shrineSize})">${shrine(clip)}</g>`;
-    const moon = moonAt(W, H, head, narrow);
+    const moon = moonAt(W, H, head, narrow), L = headLight(head, moon, hk);
     svg.innerHTML = `
-      ${dragonDefs(clip)}
+      ${dragonDefs(clip, L)}
       ${sky(clip, W, H, moon)}
       ${narrow ? "" : shrineMarkup}
       ${limb(F, .18, -1, "limb-far")}${limb(F, .52, -1, "limb-far")}
@@ -459,12 +493,16 @@
           <path class="hd-mane" d="${HD_MANE}"/>
           <path class="hd-horn" d="${HD_HORN}"/>
           <path class="hd-whisk" d="${HD_WHISK}"/>
-          <path class="hd-jaw" d="${HD_JAW}" style="fill:url(#${clip}-head)"/>
-          <path class="hd-jawdark" d="${HD_JAWDARK}"/>
+          <path class="hd-jaw" d="${HD_JAW}" style="fill:url(#${clip}-hd-key)"/>
+          <path class="hd-jawdark" d="${HD_JAWDARK}" style="fill:url(#${clip}-hd-occl)"/>
           <path class="hd-mouth" d="${HD_MOUTH}"/>
-          <path class="hd-skull" d="${HD_SKULL}" style="fill:url(#${clip}-head)"/>
-          <path class="hd-top" d="${HD_TOP}"/>
-          <path class="hd-shadow" d="${HD_SHADOW}"/>
+          <path class="hd-skull" d="${HD_SKULL}" style="fill:url(#${clip}-hd-key)"/>
+          <path class="hd-form" d="${HD_SKULL}" style="fill:url(#${clip}-hd-form)"/>
+          <path class="hd-form" d="${HD_JAW}" style="fill:url(#${clip}-hd-form)"/>
+          <path class="hd-core" d="${HD_SKULL}" style="fill:url(#${clip}-hd-core)"/>
+          <path class="hd-core" d="${HD_JAW}" style="fill:url(#${clip}-hd-core)"/>
+          <path class="hd-top" d="${HD_TOP}" style="fill:url(#${clip}-hd-sheen)"/>
+          <path class="hd-shadow" d="${HD_SHADOW}" style="fill:url(#${clip}-hd-occl)"/>
           <path class="hd-tooth" d="${HD_TEETH}"/>
           <path class="hd-scale" d="${HD_SCALES}"/>
           <path class="hd-brow" d="${HD_BROW}"/>
