@@ -23,25 +23,13 @@ const esc = s => String(s).replace(/"/g, "&quot;");
 
 function index() {
   document.title = "Deutsch lernen";
-  // Where the learner is: the first available batch with words left to tick, else the next one to come.
   const known = b => { const W = A1.batches[b.id].words, k = load(b.id); return [W.filter(x => k[x.w]).length, W.length]; };
-  const stateOf = b => !ready(b) ? "soon" : (([n, t]) => n === t ? "done" : "open")(known(b));
-  const course = all(), states = new Map(course.map(b => [b.id, stateOf(b)]));
-  const here = course.find(b => states.get(b.id) === "open") || course.find(b => states.get(b.id) === "soon");
-  if (here) states.set(here.id, "current");
-  // Each batch is a stop on the level's road. Its label shows the name and progress.
-  const stop = b => {
-    const st = states.get(b.id), soon = !ready(b);
-    const [n, t] = soon ? [0, 0] : known(b);
-    const status = soon ? (st === "current" ? "Next stop" : "Coming soon") : `${n} / ${t} known`;
-    const label = `Batch ${b.n}: ${b.title}. ${status}.${st === "current" ? " You are here." : ""}`;
-    const node = soon
-      ? `<span class="node" tabindex="0" role="img" aria-label="${esc(label)}"></span>`
-      : `<a class="node" href="#${b.id}" aria-label="${esc(label)}"${st === "current" ? ' aria-current="step"' : ""}></a>`;
-    const where = st === "current" ? '<i class="where" lang="de">Du bist hier</i>' : "";
-    return `<li class="stop" data-state="${st}">${node}<span class="num" aria-hidden="true">${b.n}</span><span class="stop-tip" aria-hidden="true">${where}<b>${b.title}</b><span>${status}</span></span></li>`;
+  // One block per batch. Coming-soon batches are shown but not linked.
+  const tile = b => {
+    if (!ready(b)) return `<div class="tile soon"><span class="n">${b.n}</span><b>${b.title}</b><span class="meta">Coming soon</span></div>`;
+    const [n, t] = known(b);
+    return `<a class="tile" href="#${b.id}"><span class="n">${b.n}</span><b>${b.title}</b><span class="meta">${n} / ${t} known</span><div class="meter"><i style="width:${n / t * 100}%"></i></div></a>`;
   };
-  const LINES = ["var(--der)", "var(--die)", "var(--das)", "var(--amber)"];
   app.innerHTML = `
   <header class="band"><div class="wrap">
     <h1 lang="de">Deutsch lernen</h1>
@@ -52,14 +40,13 @@ function index() {
       <div class="who">${FIG.das}<div><b class="c-das" lang="de">das</b><span>The Big Fat German Baby. Neuter nouns. Drools, burps, sits on things.</span></div></div>
     </div>
   </div></header>
-  ${A1.tracks.map((t, i) => `<section class="band track" style="--track:${LINES[i % LINES.length]};${i % 2 ? "background:var(--band)" : ""}"><div class="wrap">
+  ${A1.tracks.map((t, i) => `<section class="band track" style="${i % 2 ? "background:var(--band)" : ""}"><div class="wrap">
     <h2>${t.title} <small>${t.words}, ${t.batches.length} batches</small></h2>
     <p class="sub">${t.sub}</p>
-    <ol class="map">${t.batches.map(stop).join("")}</ol>
+    <div class="tiles">${t.batches.map(tile).join("")}</div>
   </div></section>`).join("")}
   <section class="band"><div class="wrap">
     <h2>How to use it</h2>
-    <p class="lead" style="margin-bottom:16px">About 15 minutes a day is enough. One batch takes 2 to 4 days.</p>
     <div class="how">
       <div><b>1. Read a group</b><p>Say each German sentence out loud once. For nouns, picture the scene for 3 seconds.</p></div>
       <div><b>2. Test yourself</b><p>Turn on Test me. Meanings blur out. Tap a card to check, and tick it when it is solid.</p></div>
@@ -69,7 +56,6 @@ function index() {
     <div class="ask" id="askAll"><span>Clear every tick in every batch?</span><button class="chip solid" id="yesAll">Clear all</button><button class="chip" id="noAll">Cancel</button></div>
   </div></section>
   ${foot()}`;
-  Journey.start(app);
   $("#resetAll").onclick = () => $("#askAll").classList.add("on");
   $("#noAll").onclick = () => $("#askAll").classList.remove("on");
   $("#yesAll").onclick = () => { all().forEach(b => { try { localStorage.removeItem(key(b.id)) } catch (e) {} }); index(); };
@@ -203,7 +189,6 @@ function foot() {
 function route() {
   document.body.classList.remove("test");
   Coffee.stop();
-  Journey.stop();
   const id = location.hash.slice(1);
   const b = all().find(x => x.id === id);
   if (b && ready(b)) batch(b); else index();
