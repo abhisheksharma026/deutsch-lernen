@@ -1,7 +1,7 @@
 /* Deutsch lernen styles
    Article colours follow the common textbook convention: der blue, die red, das green.
    Light and dark themes come from light-dark(); data-theme on <html> can force either one.
-   Sections: base, header and cast, index level map, batch toolbar, word cards, story, responsive. */
+   Sections: base, header and cast, index tiles, batch toolbar, word cards, story, responsive. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--card:light-dark(#ffffff,#1a1d24);--ink:light-dark(#16181d,#eef0f4);--soft:light-dark(#434957,#a3a9b6);--line:light-dark(#e3e5ea,#2c3039);--der:light-dark(#1f5fd6,#6f9dff);--die:light-dark(#d62839,#ff6f7c);--das:light-dark(#14935a,#48cf8c);--oth:light-dark(#4a5263,#aab2c2);--band:light-dark(rgb(222 228 238 / .45),rgb(32 36 46 / .62));--crema:light-dark(rgb(214 168 118 / .30),rgb(176 116 64 / .30));--coffee:light-dark(rgb(146 88 46 / .40),rgb(122 72 36 / .50));--stream:light-dark(#8a5a33,#b07a4a);--amber:light-dark(#c98500,#f0b429);--belly:light-dark(#d8d2a4,#bdc79a);--hide:light-dark(#102b19,#07170e)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -28,107 +28,17 @@ h2{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:15px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend svg{width:26px;height:30px}
-/* index: level map, see assets/js/journey.js */
-.map{position:relative;list-style:none;margin:12px 0 0;padding:0}
-.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-/* One material for the whole creature. The head and body used to be derived from two
-   different palettes, so they read as two animals joined at the neck: the body was pulled
-   towards --track (the per-level accent, blue for A1.1) while the head kept its own greens.
-   --track is now capped at 28% in the highlights and 8% in the deep tones, so each level
-   tints the same dragon instead of recolouring it. */
-.map{
-  --dragon-lit:light-dark(#8d97a1,#7d8792);
-  --dragon-mid:light-dark(#4a525b,#3e464f);
-  --dragon-deep:light-dark(#20262c,#161a1f);
-  --dragon-back:light-dark(#2b323a,#1d2228);
-  --dragon-belly:light-dark(#79828c,#5c656f);
-  --dragon-detail:light-dark(#cfd6dd,#b7c0c9);
-  --dragon-rim:var(--track)
-}
-.map .body-lit{stop-color:var(--dragon-lit)}
-.map .body-mid{stop-color:var(--dragon-mid)}
-.map .body-deep{stop-color:var(--dragon-deep)}
-.map .back-lit{stop-color:var(--dragon-back)}
-.map .back-deep{stop-color:var(--dragon-deep)}
-.map .fire-red{stop-color:#850500}.map .fire-orange{stop-color:#ff2900}.map .fire-gold{stop-color:#ffc000}.map .fire-white{stop-color:#fffef1}
-.map .road{stroke:color-mix(in srgb,var(--dragon-rim) 88%,transparent);stroke-width:1.5;stroke-linejoin:round}
-.map .belly{fill:var(--dragon-belly);stroke:none;opacity:.8}
-.map .back{stroke:none;opacity:1}
-.map .sheen{fill:color-mix(in srgb,var(--dragon-detail) 31%,transparent);stroke:none}
-.map .sheen-wide{opacity:0}.map .sheen-mid{opacity:0}.map .sheen-core{opacity:.34}
-.map .shade{fill:color-mix(in srgb,#000302 82%,transparent);stroke:none}
-.map .shade-soft{opacity:0}.map .shade-core{opacity:.78}
-.map .done{fill:var(--track);opacity:.22}
-.map .spikes{fill:var(--dragon-deep);stroke:color-mix(in srgb,var(--dragon-rim) 46%,transparent);stroke-width:.8;stroke-linejoin:miter}
-.map .plate{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 62%,transparent);stroke-width:1.3;stroke-linecap:round}
-.map .scale-marks{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 72%,transparent);stroke-width:1;stroke-linecap:round;opacity:.68}
-.map .limb-body{fill:var(--dragon-back);stroke:color-mix(in srgb,var(--dragon-rim) 38%,transparent);stroke-width:.075;stroke-linejoin:round}
-.map .limb-far{opacity:.52}.map .limb-near{opacity:.96}
-.map .claws{fill:none;stroke:color-mix(in srgb,#f0dec0 72%,var(--ink));stroke-width:.09;stroke-linecap:round}
-.map .tail path{fill:var(--dragon-back);stroke:color-mix(in srgb,var(--dragon-rim) 44%,transparent);stroke-width:.28;stroke-linejoin:round}
-.map .head .face-detail,.map .head .tendons{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 38%,transparent);stroke-width:.06;stroke-linecap:round}
-@keyframes whisk{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-3deg) scaleY(1.12)}}
-.map .fire path{stroke:none}
-.map .fire .flame-outer{opacity:1;transform-box:fill-box;transform-origin:right center;animation:flame-outer .82s cubic-bezier(.45,.05,.55,.95) infinite}
-.map .fire .flame-mid{opacity:1;transform-box:fill-box;transform-origin:right center;animation:flame-mid .58s ease-in-out infinite alternate}
-.map .fire .flame-core{fill:#fffef4;opacity:1}
-.map .fire .flame-tongue{fill:#ff2b00;opacity:.96;transform-box:fill-box;transform-origin:right bottom;animation:flame-tongue .42s ease-in-out infinite alternate}
-.map .fire .flame-tongue-b{animation-delay:-.31s;transform-origin:right top}
-.map .fire .embers{fill:#fff8bc}
-.map .fire .embers circle{transform-box:fill-box;transform-origin:center;animation:embers 1.25s ease-out infinite}
-.map .fire .embers circle:nth-child(2){animation-delay:-.46s}.map .fire .embers circle:nth-child(3){animation-delay:-.83s}
-@keyframes flame-outer{0%,100%{transform:scale(1,1) skewY(0)}33%{transform:scale(1.05,.9) skewY(2deg)}67%{transform:scale(.97,1.08) skewY(-2deg)}}
-@keyframes flame-mid{from{transform:scale(1.02,.92) translateY(.03px)}to{transform:scale(.97,1.08) translateY(-.03px)}}
-@keyframes flame-tongue{from{transform:rotate(-2deg) scaleY(.86);opacity:.5}to{transform:rotate(4deg) scaleY(1.13);opacity:.88}}
-@keyframes embers{0%{transform:translate(0,0) scale(.7);opacity:0}25%{opacity:.9}100%{transform:translate(-.28px,-.42px) scale(.2);opacity:0}}
-/* the dragon is alive: light runs down the spine while the head and whiskers move with its breath */
-.map .flow{fill:none;stroke-width:46;stroke-linecap:round;opacity:.5;filter:blur(8px);animation:flow 4.2s linear infinite}
-.map .flow-near{stop-color:var(--track);stop-opacity:.5}
-.map .flow-mid{stop-color:var(--track);stop-opacity:.22}
-.map .flow-far{stop-color:var(--track);stop-opacity:0}
-@keyframes flow{from{stroke-dashoffset:0}to{stroke-dashoffset:calc(var(--d) * -1)}}
-.map .head .sway{transform-box:fill-box;transform-origin:right center;animation:sway 5.4s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}
-@media(prefers-reduced-motion:reduce){.map .flow,.map .head .sway,.map .hd-whisk,.map .tail .flick,.map .limb .paddle,.map .fire .flame-outer,.map .fire .flame-mid,.map .fire .flame-tongue,.map .fire .embers circle{animation:none}}
-.map{--shrine-wood:light-dark(#73431f,#9a6537);--shrine-dark:light-dark(#33231c,#171313);--shrine-plaster:light-dark(#e8dcc5,#71675b);--shrine-vermilion:light-dark(#9d3025,#cf5c4d);--shrine-stone:light-dark(#80766c,#69645e);--shrine-light:light-dark(#d68b12,#ffc24a)}
-.map .shrine-glow-core{stop-color:color-mix(in srgb,var(--shrine-light) 70%,#fff7c2);stop-opacity:.92}
-.map .shrine-glow-mid{stop-color:var(--shrine-light);stop-opacity:.42}
-.map .shrine-glow-edge{stop-color:var(--shrine-light);stop-opacity:0}
-.map .shrine-light-hot{stop-color:color-mix(in srgb,var(--shrine-light) 35%,#fffbd9)}
-.map .shrine-light-warm{stop-color:color-mix(in srgb,var(--shrine-light) 84%,#b44818)}
-.map .shrine-aura{opacity:.55}
-.map .shrine-ground{fill:color-mix(in srgb,var(--shrine-dark) 48%,transparent)}
-.map .shrine-wall{fill:var(--shrine-plaster);stroke:color-mix(in srgb,var(--shrine-dark) 76%,transparent);stroke-width:.016}
-.map .shrine-sanctum{opacity:.94;stroke:color-mix(in srgb,var(--shrine-light) 66%,var(--shrine-dark));stroke-width:.015}
-.map .shrine-screen{fill:none;stroke:color-mix(in srgb,var(--shrine-dark) 78%,transparent);stroke-width:.012;stroke-linecap:square}
-.map .shrine-timber{fill:var(--shrine-wood);stroke:color-mix(in srgb,var(--shrine-dark) 76%,transparent);stroke-width:.01}
-.map .shrine-roof-shadow{fill:var(--shrine-dark);opacity:.84}
-.map .shrine-roof{fill:color-mix(in srgb,var(--shrine-dark) 83%,var(--shrine-vermilion));stroke:color-mix(in srgb,var(--ink) 56%,transparent);stroke-width:.018;stroke-linejoin:round}
-.map .shrine-ridge{fill:none;stroke:color-mix(in srgb,var(--shrine-vermilion) 70%,var(--shrine-dark));stroke-width:.038;stroke-linecap:round;stroke-linejoin:round}
-.map .shrine-step{fill:var(--shrine-stone);stroke:color-mix(in srgb,var(--shrine-dark) 52%,transparent);stroke-width:.012;stroke-linejoin:round}
-.map .shrine-torii-post,.map .shrine-torii-beam{fill:var(--shrine-vermilion);stroke:color-mix(in srgb,var(--shrine-dark) 72%,transparent);stroke-width:.012;stroke-linejoin:round}
-.map .shrine-lantern-post,.map .shrine-lantern-cap{fill:var(--shrine-dark)}
-.map .shrine-lantern-light{stroke:color-mix(in srgb,var(--shrine-dark) 74%,transparent);stroke-width:.01}
-.map .shrine-lantern-glow{transform-box:fill-box;transform-origin:center;animation:shrine-lantern 2.8s ease-in-out infinite alternate}
-.map .shrine-lantern:nth-of-type(even) .shrine-lantern-glow{animation-delay:-1.6s}
-@keyframes shrine-lantern{from{transform:scale(.88);opacity:.62}to{transform:scale(1.12);opacity:1}}
-@media(prefers-reduced-motion:reduce){.map .shrine-lantern-glow{animation:none}}
-.stop{--s:1;position:absolute;width:0;height:0;z-index:1}
-.stop:hover,.stop:focus-within{z-index:4}
-.node{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%}
-.node::before{content:"";position:absolute;left:50%;top:50%;width:calc(16px * var(--s));height:calc(16px * var(--s));box-sizing:border-box;border-radius:50%;border:2px solid var(--track);background:var(--bg);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 30%,transparent);transform:translate(-50%,-50%);transition:transform .15s}
-a.node:hover::before{transform:translate(-50%,-50%) scale(1.3)}
-.node:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
-.stop[data-state=done] .node::before{background:var(--track);box-shadow:0 0 0 2.5px var(--bg)}
-.stop[data-state=current] .node::before{width:calc(20px * var(--s));height:calc(20px * var(--s));background:var(--track);box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px var(--track)}
-.stop[data-state=soon] .node::before{border-color:color-mix(in srgb,var(--track) 35%,transparent)}
-.stop[data-state=soon] .num{color:var(--soft);border-color:color-mix(in srgb,var(--track) 55%,var(--line))}
-.num{position:absolute;z-index:2;left:var(--num-x,0);top:var(--num-y,0);min-width:16px;height:16px;padding:0 2px;border:1px solid var(--track);border-radius:999px;transform:translate(-50%,-50%);display:grid;place-items:center;background:var(--bg);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 24%,transparent);color:var(--ink);font:700 11px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
-.stop-tip{position:absolute;left:var(--tip-x,0);top:var(--tip-y,-44px);transform:translate(-50%,-50%);width:max-content;max-width:200px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font:500 13px/1.35 Figtree,sans-serif;text-align:var(--tip-align,center);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
-.stop-tip b{display:block;font-size:14px;font-weight:700}
-.stop-tip span{color:var(--soft)}
-.stop-tip .where{display:block;color:var(--track);font:700 12px/1.3 Figtree,sans-serif}
-.stop:hover .stop-tip,.stop:focus-within .stop-tip,.stop[data-state=current] .stop-tip{opacity:1;visibility:visible}
+/* index tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;min-height:150px;transition:transform .15s,border-color .15s}
+a.tile:hover{transform:translateY(-2px);border-color:var(--ink)}
+.tile .n{font-size:36px;font-weight:800;line-height:1;color:var(--der)}
+.tile:nth-child(3n+2) .n{color:var(--die)}
+.tile:nth-child(3n) .n{color:var(--das)}
+.tile b{font-size:18px;line-height:1.2}
+.tile .meta{font-size:14px;color:var(--soft);margin-top:auto}
+.tile.soon{opacity:.55;border-style:dashed}
+.tile.soon .n{color:var(--soft)}
 .track h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .track h2 small{font-size:15px;font-weight:600;color:var(--soft)}
 .track .sub{color:var(--soft);margin:0 0 16px;font-size:15px;max-width:66ch}
@@ -145,7 +55,7 @@ a.node:hover::before{transform:translate(-50%,-50%) scale(1.3)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.warn{color:var(--die);border-color:color-mix(in srgb,var(--die) 45%,var(--line))}
 .chip.solid{background:var(--die);color:#fff;border-color:var(--die)}
-.chip:focus-visible,.card:focus-visible,.known:focus-visible,.back:focus-visible{outline:3px solid var(--der);outline-offset:2px}
+.chip:focus-visible,.card:focus-visible,.known:focus-visible,.tile:focus-visible,.back:focus-visible{outline:3px solid var(--der);outline-offset:2px}
 .prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);white-space:nowrap}
 .prog .meter{width:120px}
 .ask{display:none;width:100%;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:var(--band);font-size:15px}
@@ -212,104 +122,3 @@ footer p{margin:0 0 8px;max-width:80ch}
 .coffee{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .coffee canvas{position:absolute;inset:0;width:100%;height:100%}
 .coffee-probe{position:absolute;width:0;height:0;color:var(--crema);background:var(--coffee);border-top:0 solid var(--stream)}
-/* drawn dragon head: tonal planes rather than assembled outlined parts */
-.map .hd-skull{fill:var(--dragon-mid);stroke:color-mix(in srgb,var(--dragon-rim) 78%,transparent);stroke-width:.06}
-.map .hd-top{fill:color-mix(in srgb,#fff 15%,transparent);stroke:none}
-.map .hd-shadow{fill:color-mix(in srgb,#000 24%,transparent);stroke:none}
-.map .hd-jaw{fill:var(--dragon-mid);stroke:none}
-.map .hd-jawdark{fill:color-mix(in srgb,#000 34%,transparent);stroke:none}
-.map .hd-mouth{fill:color-mix(in srgb,#2b1016 88%,var(--dragon-deep));stroke:none}
-.map .hd-tooth{fill:color-mix(in srgb,#fff 86%,var(--amber));stroke:none}
-.map .hd-horn{fill:var(--dragon-back);stroke:color-mix(in srgb,var(--dragon-rim) 40%,transparent);stroke-width:.04}
-.map .hd-mane{fill:var(--dragon-deep);stroke:none}
-.map .hd-whisk{fill:var(--dragon-mid);stroke:none;transform-box:fill-box;transform-origin:right center;animation:whisk 3.6s ease-in-out infinite}
-.map .hd-eye{fill:var(--amber);stroke:none}
-.map .hd-pupil{fill:#120d08;stroke:none}
-.map .hd-brow{fill:color-mix(in srgb,#000 26%,transparent);stroke:none}
-.map .hd-nostril{fill:color-mix(in srgb,#000 48%,transparent);stroke:none}
-.map .hd-scale{fill:none;stroke:color-mix(in srgb,var(--dragon-detail) 58%,transparent);stroke-width:.05}
-
-/* night sky behind the dragon: moon, drifting cloud bands, stars.
-   Light theme keeps the same staging but reads as pale daylight haze, so the
-   map does not turn into a dark rectangle on a white page. */
-.map{--sky-high:light-dark(#cfdcf0,#0a1226);--sky-mid:light-dark(#e2eaf6,#111b33);--sky-low:light-dark(#f3f6fb,#0b1020);
-     --moon-core:light-dark(#fffdf4,#fff8df);--moon-face:light-dark(#fdf3d8,#f6e3a8);--moon-rim:light-dark(#f2e3bd,#e0c173);
-     --cloud:light-dark(#b9c9e0,#2b3a5c);--star:light-dark(#9fb2cc,#dfe8ff)}
-.map .sky-wash{opacity:light-dark(.4,.95)}
-.map .sky-high{stop-color:var(--sky-high)}
-.map .sky-mid{stop-color:var(--sky-mid)}
-.map .sky-low{stop-color:var(--sky-low);stop-opacity:0}
-.map .moon-core{stop-color:var(--moon-core)}
-.map .moon-face{stop-color:var(--moon-face)}
-.map .moon-rim{stop-color:var(--moon-rim)}
-.map .moon{opacity:light-dark(0,1)}
-.map .moon-glow-in{stop-color:var(--moon-face);stop-opacity:light-dark(0,.34)}
-.map .moon-glow-mid{stop-color:var(--moon-face);stop-opacity:light-dark(0,.11)}
-.map .moon-glow-out{stop-color:var(--moon-face);stop-opacity:0}
-.map .stars circle{fill:var(--star);--o:light-dark(0,.75);opacity:var(--o)}
-.map .cloud{fill:var(--cloud)}
-.map .cloud-a{opacity:light-dark(.5,.42)}
-.map .cloud-b{opacity:light-dark(.55,.52)}
-.map .cloud-c{opacity:light-dark(.45,.38)}
-.map .cloud-d{opacity:light-dark(.4,.34)}
-.map .sky-front .cloud-e{opacity:light-dark(.3,.22)}
-.map .sky-front .cloud-f{opacity:light-dark(.35,.28)}
-
-/* Each band drifts a short distance and comes back, so there is weather moving
-   across the moon without a seam where a looping band would wrap. */
-@keyframes sky-drift{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
-@keyframes twinkle{from{opacity:var(--o,.75)}to{opacity:calc(var(--o,.75) * .25)}}
-.map .cloud{animation:sky-drift var(--t,70s) ease-in-out infinite alternate}
-.map .cloud-a{--dx:22px;--t:82s}
-.map .cloud-b{--dx:-34px;--t:64s}
-.map .cloud-c{--dx:28px;--t:95s}
-.map .cloud-d{--dx:-20px;--t:74s}
-.map .cloud-e{--dx:38px;--t:58s}
-.map .cloud-f{--dx:-26px;--t:88s}
-.map .stars circle{animation:twinkle var(--tw,3s) ease-in-out var(--td,0s) infinite alternate}
-@media (prefers-reduced-motion:reduce){
-  .map .cloud,.map .stars circle{animation:none}
-}
-
-/* head light field: one axis, pointed at the moon (see headLight() in journey.js).
-   These replace the flat white/black overlay planes, so the terminator fades
-   instead of ending on a path boundary. */
-/* a wider value range than the body gradient: the head is the one place the
-   modelling has to read at close zoom */
-.map .hd-key-lit{stop-color:var(--dragon-lit)}
-.map .hd-key-mid{stop-color:var(--dragon-mid)}
-.map .hd-key-deep{stop-color:var(--dragon-deep)}
-.map .hd-sheen-hot{stop-color:#fff;stop-opacity:.40}
-.map .hd-sheen-mid{stop-color:#fff;stop-opacity:.14}
-.map .hd-sheen-out{stop-color:#fff;stop-opacity:0}
-.map .hd-occl-deep{stop-color:#000;stop-opacity:.6}
-.map .hd-occl-mid{stop-color:#000;stop-opacity:.22}
-.map .hd-occl-out{stop-color:#000;stop-opacity:0}
-.map .hd-form,.map .hd-core{stroke:none}
-.map .hd-form-hot{stop-color:var(--dragon-lit);stop-opacity:.2}
-.map .hd-form-mid{stop-color:var(--dragon-lit);stop-opacity:.06}
-.map .hd-form-out{stop-color:var(--dragon-lit);stop-opacity:0}
-.map .hd-core-deep{stop-color:var(--dragon-deep);stop-opacity:.34}
-.map .hd-core-mid{stop-color:var(--dragon-deep);stop-opacity:.1}
-.map .hd-core-out{stop-color:var(--dragon-deep);stop-opacity:0}
-
-/* contact shadows and the eye */
-.map .ao-deep{stop-color:#000;stop-opacity:.38}
-.map .ao-mid{stop-color:#000;stop-opacity:.14}
-.map .ao-out{stop-color:#000;stop-opacity:0}
-.map .hd-ao ellipse{stroke:none}
-.map .hd-socket{stroke:none}
-.map .iris-hot{stop-color:#ff5a2b}
-.map .iris-mid{stop-color:#d81f1f}
-.map .iris-rim{stop-color:#5c0a0a}
-.map .hd-lid{fill:color-mix(in srgb,#000 42%,transparent);stroke:none}
-.map .hd-spec{fill:#fffdf2;opacity:.9}
-
-/* The body itself cannot undulate: the numbered stops are HTML positioned over the
-   map, so a moving body would slide out from under its own labels. The parts that
-   carry no stops can move freely, and that is enough to read as alive. Each rotates
-   about its attachment point (local 0 0), not its own centre. */
-.map .tail .flick{transform-origin:0 0;animation:tail-flick 6.4s ease-in-out infinite alternate}
-@keyframes tail-flick{from{transform:rotate(-3.2deg)}to{transform:rotate(3.6deg)}}
-.map .limb .paddle{transform-origin:0 0;animation:paddle 4.8s ease-in-out var(--p,0s) infinite alternate}
-@keyframes paddle{from{transform:rotate(-4.5deg)}to{transform:rotate(4deg)}}
