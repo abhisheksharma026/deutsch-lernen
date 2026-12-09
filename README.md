@@ -14,8 +14,8 @@ Each batch ends with a short story that uses every word from that batch.
 
 | Level | Status |
 |---|---|
-| A1.1 | In progress |
-| A1.2 | Planned |
+| A1.1 | Complete, 10 batches |
+| A1.2 | Complete, 10 batches |
 | A2.1, A2.2 | Planned |
 | B1 | Planned |
 

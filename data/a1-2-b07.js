@@ -1,0 +1,78 @@
+// A1.2 Batch 7. Examples only use words from A1.1 and A1.2 batches 1-7, plus names and digits.
+A1.batches["a1-2-b7"] = {
+  lead: "30 words for a week away: booking it, getting there, finding a bed for the night, and the handful of nouns that cover almost every holiday photo you will ever take.",
+  groups: [
+    { id: "plan", t: "Planning and packing", s: "Verbs with the stressed ending -ieren (reservieren) never take ge- in the past. das Gepäck has no plural: one bag or nine, it stays Gepäck." },
+    { id: "weg", t: "Getting there", s: "ankommen and abholen split: Wir kommen um acht an. Ich hole dich ab. In the past, ankommen takes sein (ist angekommen) and abholen takes haben (hat abgeholt). Batch 9 covers that." },
+    { id: "bleib", t: "Where you stay", s: "Compounds take the article of the last word: die Ferien + die Wohnung = die Ferienwohnung. das Zimmer makes das Einzelzimmer and das Doppelzimmer." },
+    { id: "dort", t: "Once you are there", s: "der See is a lake, die See is the sea. Mountains and islands both make plurals you will hear constantly: die Berge, die Inseln." }
+  ],
+  words: [
+    { g: "plan", w: "Reise", a: "die", pl: "die Reisen", ty: "noun", m: "Trip, journey.", de: "Die *Reise* dauert sechs Stunden.", en: "The journey takes six hours.", tip: "Gute Reise! is what you say to someone leaving.", sc: "The <b>Queen</b> packs for a three-day trip. Four vans leave the palace. She travels in a fifth van, alone, because the others are full." },
+    { g: "plan", w: "Koffer", a: "der", pl: "die Koffer", ty: "noun", m: "Suitcase.", de: "Mein *Koffer* ist zu schwer.", en: "My suitcase is too heavy.", sc: "The <b>Superhero</b> never carries his suitcase. He flies and the suitcase flies next to him. Twice a year it does not, and a town gets a surprise." },
+    { g: "plan", w: "Rucksack", a: "der", pl: "die Rucksäcke", ty: "noun", m: "Rucksack, backpack.", de: "Ich nehme nur einen *Rucksack*.", en: "I'm only taking a rucksack.", sc: "The <b>Superhero</b> wears a rucksack over his cape so people know he is on holiday. The cape still shows. Everyone still knows." },
+    { g: "plan", w: "Gepäck", a: "das", ty: "noun, no plural", m: "Luggage, baggage.", de: "Wo ist mein *Gepäck*?", en: "Where is my luggage?", tip: "No plural. One bag is Gepäck and ten bags are also Gepäck.", sc: "The <b>Big Fat Baby</b> sits on the luggage belt and goes round and round. Nobody collects it. It is very happy." },
+    { g: "plan", w: "buchen", ty: "verb", m: "To book.", f: "ich <b>buche</b>, du <b>buchst</b>, er/sie <b>bucht</b>", de: "Ich *buche* den Zug heute.", en: "I'll book the train today." },
+    { g: "plan", w: "packen", ty: "verb", m: "To pack.", f: "ich <b>packe</b>, du <b>packst</b>, er/sie <b>packt</b>", de: "Ich *packe* am Abend.", en: "I pack in the evening." },
+    { g: "plan", w: "reservieren", ty: "verb", m: "To reserve.", f: "ich <b>reserviere</b>, du <b>reservierst</b>, er/sie <b>reserviert</b>", de: "Ich *reserviere* einen Tisch.", en: "I'll reserve a table.", tip: "Verbs ending in the stressed -ieren are regular and take no ge-: reserviert, not gereserviert." },
+    { g: "weg", w: "Flug", a: "der", pl: "die Flüge", ty: "noun", m: "Flight.", de: "Der *Flug* ist billig.", en: "The flight is cheap.", sc: "The <b>Superhero</b> books a flight to be polite. He then flies alongside the plane the whole way, waving at window seat 14A." },
+    { g: "weg", w: "Flugzeug", a: "das", pl: "die Flugzeuge", ty: "noun", m: "Plane, aircraft.", de: "Das *Flugzeug* hat Verspätung.", en: "The plane is delayed.", sc: "The <b>Big Fat Baby</b> gets its own seat on the plane. It sleeps for the whole flight and cries only when the plane lands." },
+    { g: "weg", w: "Abfahrt / Ankunft", a: "die", v: ["Abfahrt", "Ankunft"], ty: "nouns", m: "Departure / arrival.", de: "Die *Abfahrt* ist um 7:12, die *Ankunft* um 13:20.", en: "Departure is at 7:12, arrival at 13:20.", tip: "Both boards in a station: Abfahrt yellow, Ankunft white.", sc: "The <b>Queen</b> arranges for every departure board to list her name first. The trains leave without her anyway. She calls that their problem." },
+    { g: "weg", w: "Gleis", a: "das", pl: "die Gleise", ty: "noun", m: "Platform, track.", de: "Der Zug fährt von *Gleis* 9.", en: "The train leaves from platform 9.", sc: "The <b>Big Fat Baby</b> sits down on platform 9 and will not move. Nine hundred people walk around it. The train waits too." },
+    { g: "weg", w: "fliegen", ty: "verb", m: "To fly.", f: "ich <b>fliege</b>, du <b>fliegst</b>, er/sie <b>fliegt</b>", de: "Im Winter *fliegen* wir nach Spanien.", en: "In winter we fly to Spain." },
+    { g: "weg", w: "reisen", ty: "verb", m: "To travel.", f: "ich <b>reise</b>, du <b>reist</b>, er/sie <b>reist</b>", de: "Wir *reisen* mit dem Zug.", en: "We travel by train." },
+    { g: "weg", w: "ankommen", ty: "verb (splits)", m: "To arrive.", f: "ich <b>komme</b> ... <b>an</b>, du <b>kommst</b> ... <b>an</b>", de: "Wann *kommen* wir *an*?", en: "When do we arrive?" },
+    { g: "weg", w: "abholen", ty: "verb (splits)", m: "To pick up, to collect.", f: "ich <b>hole</b> ... <b>ab</b>, du <b>holst</b> ... <b>ab</b>", de: "Mein Bruder *holt* uns *ab*.", en: "My brother is picking us up." },
+    { g: "weg", w: "unterwegs", ty: "adverb", m: "On the way, out and about.", de: "Ich bin gern *unterwegs*.", en: "I like being on the move." },
+    { g: "bleib", w: "Rezeption", a: "die", pl: "die Rezeptionen", ty: "noun", m: "Reception desk.", de: "Der Schlüssel ist an der *Rezeption*.", en: "The key is at reception.", sc: "The <b>Queen</b> rings the reception bell once per second until someone comes. Someone comes in four seconds. She rings it twice more." },
+    { g: "bleib", w: "Einzelzimmer / Doppelzimmer", a: "das", v: ["Einzelzimmer", "Doppelzimmer"], ty: "nouns", m: "Single room / double room.", de: "Haben Sie ein *Einzelzimmer*? Nein, nur ein *Doppelzimmer*.", en: "Do you have a single room? No, only a double.", sc: "The <b>Big Fat Baby</b> books a single room and sleeps across both beds of the double next door. Nobody knows how it got in." },
+    { g: "bleib", w: "Jugendherberge", a: "die", pl: "die Jugendherbergen", ty: "noun", m: "Youth hostel.", de: "Die *Jugendherberge* ist billig.", en: "The youth hostel is cheap.", tip: "Adults can stay too, but DJH hostels ask for a membership card.", sc: "The <b>Queen</b> stays in a youth hostel once, for research. She brings her own pillow, her own lamp and two people to carry them." },
+    { g: "bleib", w: "Ferienwohnung", a: "die", pl: "die Ferienwohnungen", ty: "noun", m: "Holiday flat, self-catering flat.", de: "Wir nehmen eine *Ferienwohnung*.", en: "We'll take a holiday flat.", sc: "The <b>Queen</b> rents a holiday flat and rearranges all the furniture on the first evening. She leaves it that way. The owner thinks it is better." },
+    { g: "bleib", w: "Übernachtung", a: "die", pl: "die Übernachtungen", ty: "noun", m: "Overnight stay, night (as a price).", de: "Eine *Übernachtung* kostet 22 Euro.", en: "One night costs 22 euros.", tip: "Prices are usually pro Übernachtung, per night.", sc: "The <b>Queen</b> pays for one night and stays for six. She calls the other five nights an extended arrival." },
+    { g: "dort", w: "Meer", a: "das", pl: "die Meere", ty: "noun", m: "Sea.", de: "Das *Meer* ist heute kalt.", en: "The sea is cold today.", sc: "The <b>Big Fat Baby</b> sits down in the sea and the water goes up by three centimetres. Two boats have to come back in." },
+    { g: "dort", w: "Strand", a: "der", pl: "die Strände", ty: "noun", m: "Beach.", de: "Wir liegen am *Strand*.", en: "We're lying on the beach.", sc: "The <b>Superhero</b> lies on the beach in full cape. He will not take it off. He goes home red in the shape of a cape." },
+    { g: "dort", w: "See", a: "der", pl: "die Seen", ty: "noun", m: "Lake.", de: "Der *See* ist sehr schön.", en: "The lake is very beautiful.", tip: "der See = lake, die See = sea. Same word, different gender, different water.", sc: "The <b>Superhero</b> swims across the lake to prove he can. He could have flown. He mentions the swim for the rest of the summer." },
+    { g: "dort", w: "Berg", a: "der", pl: "die Berge", ty: "noun", m: "Mountain.", de: "Im Sommer gehen wir in die *Berge*.", en: "In summer we go to the mountains.", sc: "The <b>Superhero</b> climbs a mountain on foot, slowly, for six hours, and puts a tiny flag on top. The flag says his name." },
+    { g: "dort", w: "Insel", a: "die", pl: "die Inseln", ty: "noun", m: "Island.", de: "Die *Insel* ist klein.", en: "The island is small.", sc: "The <b>Queen</b> buys a small island and renames it after herself. The island already had a name. The maps now show both, and she is furious." },
+    { g: "dort", w: "Ausflug", a: "der", pl: "die Ausflüge", ty: "noun", m: "Day trip, excursion.", de: "Wir machen einen *Ausflug*.", en: "We're going on a day trip.", tip: "The usual verb is machen: einen Ausflug machen.", sc: "The <b>Superhero</b> organises a day trip for eleven people and flies ahead to check the route. He arrives back as they are leaving." },
+    { g: "dort", w: "Sehenswürdigkeit", a: "die", pl: "die Sehenswürdigkeiten", ty: "noun", m: "Sight, tourist attraction.", de: "Das ist die *Sehenswürdigkeit* hier.", en: "That's the sight to see here.", tip: "Long, but it builds up: sehen + würdig = sehenswürdig, worth seeing, then -keit makes it a noun.", sc: "The <b>Queen</b> stands next to the famous church until the tourists photograph her instead. She considers this a correction." },
+    { g: "dort", w: "besichtigen", ty: "verb", m: "To visit, to look round (a building or sight).", f: "ich <b>besichtige</b>, du <b>besichtigst</b>, er/sie <b>besichtigt</b>", de: "Wir *besichtigen* eine alte Kirche.", en: "We're looking round an old church.", tip: "For buildings and sights. For people you use besuchen." },
+    { g: "dort", w: "sich erholen", ty: "verb (reflexive)", m: "To rest, to recover.", f: "ich <b>erhole mich</b>, du <b>erholst dich</b>, er/sie <b>erholt sich</b>", de: "Ich *erhole* mich am Strand.", en: "I rest on the beach.", tip: "Erhol dich gut! = have a good rest. You hear it with Gute Besserung." }
+  ]
+};
+
+A1.batches["a1-2-b7"].story = {
+  title: "One week, one island",
+  intro: "It is grey and wet in Berlin. Lena has a laptop and a plan. Tom has a rucksack with one sock in it.",
+  lines: [
+    { who: "Lena", de: "Ich will eine {Reise} machen. Nur eine Woche.", en: "I want to take a trip. Just a week." },
+    { who: "Tom", de: "Wohin? Ans {Meer} oder in die {Berge|Berg}?", en: "Where to? To the sea or to the mountains?" },
+    { who: "Lena", de: "Auf eine {Insel}. Da ist ein {Strand} und ein {See}.", en: "To an island. There's a beach and a lake there." },
+    { who: "Tom", de: "Gut. Ich {buche|buchen} den {Flug}.", en: "Good. I'll book the flight." },
+    { who: "Lena", de: "Nein, kein {Flugzeug}. Wir {reisen} mit dem Zug.", en: "No, no plane. We'll travel by train." },
+    { who: "Tom", de: "Mit dem Zug? Wie lange dauert das?", en: "By train? How long does that take?" },
+    { who: "Lena", de: "Die {Abfahrt|Abfahrt / Ankunft} ist um 7:12, die Ankunft um 13:20.", en: "Departure is at 7:12, arrival at 13:20." },
+    { who: "Tom", de: "Von welchem {Gleis}?", en: "From which platform?" },
+    { who: "Lena", de: "Gleis 9. Ich {reserviere|reservieren} zwei Plätze.", en: "Platform 9. I'll reserve two seats." },
+    { who: "Tom", de: "Im Winter {fliegen} wir nach Spanien, oder?", en: "In winter we'll fly to Spain, right?" },
+    { who: "Lena", de: "Vielleicht. Jetzt fahren wir mit dem Zug.", en: "Maybe. Right now we're going by train." },
+    { who: "Tom", de: "Und wo schlafen wir? Im Hotel?", en: "And where will we sleep? In a hotel?" },
+    { who: "Lena", de: "Zu teuer. Eine {Ferienwohnung} oder eine {Jugendherberge}.", en: "Too expensive. A holiday flat or a youth hostel." },
+    { who: "Tom", de: "Was kostet eine {Übernachtung}?", en: "What does one night cost?" },
+    { who: "Lena", de: "22 Euro im {Doppelzimmer|Einzelzimmer / Doppelzimmer}.", en: "22 euros in the double room." },
+    { who: "Tom", de: "Und ein Einzelzimmer?", en: "And a single room?" },
+    { who: "Lena", de: "40 Euro. Wir nehmen das Doppelzimmer.", en: "40 euros. We'll take the double." },
+    { who: "Lena", de: "Ich schreibe der {Rezeption} heute.", en: "I'll write to reception today." },
+    { who: "Tom", de: "Ich {packe|packen} jetzt meinen {Rucksack}.", en: "I'll pack my rucksack now." },
+    { who: "Lena", de: "Nur einen Rucksack? Ich nehme einen {Koffer}.", en: "Only a rucksack? I'm taking a suitcase." },
+    { who: "Tom", de: "Dein {Gepäck} ist immer zu schwer.", en: "Your luggage is always too heavy." },
+    { who: "Lena", de: "Dann machen wir einen {Ausflug}.", en: "Then we'll go on a day trip." },
+    { who: "Lena", de: "Wir {besichtigen} eine alte Kirche. Das ist die {Sehenswürdigkeit} dort.", en: "We'll look round an old church. That's the sight there." },
+    { who: "Tom", de: "Und dann?", en: "And then?" },
+    { who: "Lena", de: "Dann liegen wir am Strand und {erholen|sich erholen} uns.", en: "Then we lie on the beach and rest." },
+    { who: "Tom", de: "Gut. Ich bin gern {unterwegs}.", en: "Good. I like being on the move." },
+    { who: "Lena", de: "Mein Bruder {holt|abholen} uns am Bahnhof ab.", en: "My brother is picking us up at the station." },
+    { who: "Tom", de: "Wann {kommen|ankommen} wir an?", en: "When do we arrive?" },
+    { who: "Lena", de: "Um 13:20. Die Reise fängt am Samstag an.", en: "At 13:20. The trip starts on Saturday." }
+  ]
+};
