@@ -16,7 +16,8 @@ Each batch ends with a short story that uses every word from that batch.
 |---|---|
 | A1.1 | Complete, 10 batches |
 | A1.2 | Complete, 10 batches |
-| A2.1, A2.2 | Planned |
+| A2.1 | In progress, 5 of 10 batches |
+| A2.2 | Planned |
 | B1 | Planned |
 
 ## Run it
@@ -43,6 +44,17 @@ data/<batch>.js      words and story for one batch
 The index and the previous / next links pick it up automatically.
 CI runs steps 3 and 4 in `--check` form, so a pull request fails if either
 was skipped.
+
+## Print the whole word list
+
+`#print` renders every word from every loaded batch as one long sheet, grouped
+level > batch > group: the word with its article and plural, the meaning, and
+the example sentence with its translation. Chips at the top turn article
+scenes, verb forms, tips and example sentences on or off before you print, and
+each batch starts on a fresh page.
+
+It is built from the same data as the batch pages, so a new batch appears on it
+as soon as its `<script>` tag is in `index.html`. Nothing to maintain.
 
 ## Cache busting
 

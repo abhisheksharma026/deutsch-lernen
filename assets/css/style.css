@@ -122,3 +122,44 @@ footer p{margin:0 0 8px;max-width:80ch}
 .coffee{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .coffee canvas{position:absolute;inset:0;width:100%;height:100%}
 .coffee-probe{position:absolute;width:0;height:0;color:var(--crema);background:var(--coffee);border-top:0 solid var(--stream)}
+/* printable word list, built by sheet() in assets/js/app.js.
+   One table per group, one page per batch. The chips at the top add or remove
+   whole columns and blocks, so you choose what goes on the paper before printing. */
+.sheet{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+.sh-track{margin-top:32px}
+.sh-track>h1{font-size:28px;margin:0 0 4px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.sh-track>h1 small,.sh-batch h2 small{font-size:14px;font-weight:600;color:var(--soft)}
+.sh-batch{margin-top:26px}
+.sh-batch h2{font-size:19px;margin:0 0 6px}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}
+.sheet tr.gh th{text-align:left;padding:14px 10px 4px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.sheet td{border-top:1px solid var(--line);padding:7px 10px;vertical-align:top}
+.sheet td.w{width:26%}
+.sheet td.m{width:34%}
+.sheet td.e{width:40%}
+.sheet .w .a{font-style:normal;font-weight:800;margin-right:3px}
+.sheet .w .pl,.sheet .w .ty{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+.sheet .m .fm,.sheet .m .tp,.sheet .m .sc{display:block;margin-top:4px;font-size:12.5px;color:var(--soft)}
+.sheet .m .sc{font-style:italic}
+.sheet .e .de{display:block}
+.sheet .e .en{display:block;color:var(--soft)}
+.sheet.no-ex td.e{display:none}
+.sheet.no-sc .sc{display:none}
+.sheet.no-fm .fm{display:none}
+.sheet.no-tp .tp{display:none}
+@media(max-width:700px){.sheet td{display:block;border-top:none;padding:2px 0}.sheet tr{display:block;border-top:1px solid var(--line);padding:8px 0}.sheet td.w,.sheet td.m,.sheet td.e{width:auto}}
+@media print{
+  @page{margin:14mm}
+  :root{color-scheme:light}
+  body{background:#fff;color:#000}
+  .noprint,footer,.coffee,.bar{display:none!important}
+  .sheet{max-width:none;padding:0}
+  .sheet td{border-top:1px solid #bbb}
+  .sheet tr.gh th{color:#333}
+  .sheet .w .pl,.sheet .w .ty,.sheet .m .fm,.sheet .m .tp,.sheet .m .sc,.sheet .e .en{color:#444}
+  .sh-batch{break-before:page}
+  .sh-track:first-child>.sh-batch:first-of-type{break-before:avoid}
+  .sh-track>h1{border-bottom-color:#000}
+  .sheet tr,.sheet td{break-inside:avoid}
+  .sh-track>h1,.sh-batch h2,.sheet tr.gh{break-after:avoid}
+}

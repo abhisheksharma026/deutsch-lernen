@@ -38,6 +38,15 @@ for (const [id, B] of Object.entries(A1.batches)) {
     if (x.de && !/\*.+?\*/.test(x.de)) errors.push(`${where}: example has no *highlighted* word`);
     if (x.a && !ARTICLES.includes(x.a)) errors.push(`${where}: article must be der, die or das`);
     if (x.a && !x.plOnly && !x.sc) errors.push(`${where}: noun has no article scene`);
+    // The whole article method rests on one character per article, so a scene that
+    // stars the wrong one teaches the wrong gender. Check the bolded character.
+    if (x.sc) {
+      const cast = [...x.sc.matchAll(/<b>(Superhero|Queen|Big Fat Baby)<\/b>/g)].map(m => m[1]);
+      const want = { der: "Superhero", die: "Queen", das: "Big Fat Baby" }[x.a];
+      if (!want) errors.push(`${where}: has an article scene but no article`);
+      else if (cast.length !== 1) errors.push(`${where}: scene must star exactly one character in <b>, found ${cast.length}`);
+      else if (cast[0] !== want) errors.push(`${where}: scene stars the ${cast[0]}, but ${x.a} is the ${want}`);
+    }
     if (seen.has(x.w)) errors.push(`${where}: already taught in ${seen.get(x.w)}`);
     else seen.set(x.w, id);
   }
