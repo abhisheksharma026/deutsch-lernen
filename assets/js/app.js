@@ -52,7 +52,7 @@ function index() {
       <div><b>2. Test yourself</b><p>Turn on Test me. Meanings blur out. Tap a card to check, and tick it when it is solid.</p></div>
       <div><b>3. Come back</b><p>Next day, filter by Not known yet. When the batch is done, reset the ticks a week later and run it again.</p></div>
     </div>
-    <p style="margin-top:20px"><button class="chip warn" id="resetAll">Reset all progress</button></p>
+    <p style="margin-top:20px"><a class="chip" href="#print">Print all words</a> <button class="chip warn" id="resetAll">Reset all progress</button></p>
     <div class="ask" id="askAll"><span>Clear every tick in every batch?</span><button class="chip solid" id="yesAll">Clear all</button><button class="chip" id="noAll">Cancel</button></div>
   </div></section>
   ${foot()}`;
@@ -179,6 +179,59 @@ function batch(b) {
   prog();
 }
 
+// One printable sheet with every word in every loaded batch, grouped level > batch > group.
+// Built from the same data as the batch pages, so it grows on its own as batches are added.
+function sheet() {
+  document.title = "All words | Deutsch lernen";
+  const bold = t => t.replace(/\*(.+?)\*/g, "<b>$1</b>");
+  const row = x => `<tr>
+    <td class="w" lang="de">${x.a ? `<i class="a c-${x.a}">${x.a}</i> ` : ""}<b>${x.w}</b>${x.pl ? `<span class="pl">${x.pl}</span>` : ""}<span class="ty">${x.ty}</span></td>
+    <td class="m">${x.m}${x.f ? `<span class="fm" lang="de">${x.f}</span>` : ""}${x.tip ? `<span class="tp">${x.tip}</span>` : ""}${x.sc ? `<span class="sc">${x.sc}</span>` : ""}</td>
+    <td class="e"><span class="de" lang="de">${bold(x.de)}</span><span class="en">${x.en}</span></td>
+  </tr>`;
+  const grp = (B, g) => {
+    const rows = B.words.filter(x => x.g === g.id);
+    if (!rows.length) return "";
+    return `<tr class="gh"><th colspan="3">${g.t}</th></tr>${rows.map(row).join("")}`;
+  };
+  const one = b => {
+    const B = A1.batches[b.id];
+    return `<section class="sh-batch"><h2>${b.track.title} &middot; Batch ${b.n}: ${b.title} <small>${B.words.length} words</small></h2>
+      <table><tbody>${B.groups.map(g => grp(B, g)).join("")}</tbody></table></section>`;
+  };
+  const done = all().filter(ready);
+  const byTrack = A1.tracks.map(t => {
+    const bs = done.filter(b => b.track.id === t.id);
+    if (!bs.length) return "";
+    const n = bs.reduce((a, b) => a + A1.batches[b.id].words.length, 0);
+    return `<section class="sh-track"><h1>${t.title} <small>${bs.length} batches, ${n} words</small></h1>${bs.map(one).join("")}</section>`;
+  }).join("");
+  const total = done.reduce((a, b) => a + A1.batches[b.id].words.length, 0);
+  app.innerHTML = `
+  <header class="band noprint"><div class="wrap">
+    <a class="back" href="#">&larr; All batches</a>
+    <h1>Every word, on paper</h1>
+    <p class="lead">All ${total} words from the ${done.length} finished batches, in course order. Pick what you want on the page, then print. Each batch starts on a fresh sheet.</p>
+    <div class="legend">
+      <button class="chip" data-s="ex" aria-pressed="true">Examples</button>
+      <button class="chip" data-s="sc" aria-pressed="true">Article scenes</button>
+      <button class="chip" data-s="fm" aria-pressed="false">Verb forms</button>
+      <button class="chip" data-s="tp" aria-pressed="false">Tips</button>
+      <button class="chip solid" id="doprint">Print</button>
+    </div>
+  </div></header>
+  <div class="sheet no-fm no-tp" id="sh">${byTrack}</div>
+  ${foot()}`;
+  window.scrollTo(0, 0);
+  const sh = $("#sh");
+  document.querySelectorAll("[data-s]").forEach(btn => btn.onclick = () => {
+    const on = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", on);
+    sh.classList.toggle("no-" + btn.dataset.s, !on);
+  });
+  $("#doprint").onclick = () => window.print();
+}
+
 function foot() {
   return `<footer class="band"><div class="wrap">
     <p>* Article memory method: the Superhero Technique by SmarterGerman (<a href="https://smartergerman.com/blog/german-articles/">smartergerman.com</a>). The idea of linking der, die and das to a Superhero, a Queen and a Big Fat German Baby is theirs; every scene, sentence and explanation on this site is original. Their free mini-course explains the method properly and is worth a look.</p>
@@ -190,6 +243,7 @@ function route() {
   document.body.classList.remove("test");
   Coffee.stop();
   const id = location.hash.slice(1);
+  if (id === "print") return sheet();
   const b = all().find(x => x.id === id);
   if (b && ready(b)) batch(b); else index();
 }
