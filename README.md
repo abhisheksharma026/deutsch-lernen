@@ -16,8 +16,8 @@ Each batch ends with a short story that uses every word from that batch.
 |---|---|
 | A1.1 | Complete, 10 batches |
 | A1.2 | Complete, 10 batches |
-| A2.1 | In progress, 5 of 10 batches |
-| A2.2 | Planned |
+| A2.1 | Complete, 10 batches |
+| A2.2 | Complete, 10 batches |
 | B1 | Planned |
 
 ## Run it
