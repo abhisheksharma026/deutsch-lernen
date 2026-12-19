@@ -10,6 +10,9 @@ Every word comes with:
 
 Each batch ends with a short story that uses every word from that batch.
 
+There is also a flashcard mode for revision, a grammar note on most example
+sentences, and a printable sheet of the whole word list.
+
 ## Levels
 
 | Level | Status |
@@ -21,6 +24,43 @@ Each batch ends with a short story that uses every word from that batch.
 | B1.1 | Complete, 10 batches |
 | B1.2 | Planned |
 
+## Review mode
+
+`#review` builds a finite session out of the words you have already met. A word
+comes back a different way each time you see it, so you are recalling rather
+than recognising:
+
+| Seen | Drill |
+|---|---|
+| never | the article, choosing between the Superhero, the Queen and the Big Fat Baby |
+| once | the meaning, four options, with the example sentence for context |
+| a few times | the example sentence with the word taken out, four options |
+| often | writing the word from its meaning |
+
+Every drill marks itself, so there is nothing to self-assess: right schedules
+the card as Good, wrong as Again. Scheduling is SM-2 in `assets/js/srs.js`, and
+the interval each grade will give is printed on the button before you press it.
+Get the article wrong and the scene for that noun appears, which is the moment
+it sticks.
+
+Session state lives under its own `localStorage` key, so the per-batch ticks on
+the batch pages are untouched.
+
+## Grammar notes
+
+`assets/js/grammar.js` works out why a given example sentence is built the way
+it is, and the note appears behind the small (i) in the example block. Each
+batch page lists the rules its own sentences use as a strip of chips at the
+top; tapping one marks the sentences that use it. `#grammar` is the whole set,
+24 rules, with examples drawn from the batches.
+
+The notes are generated rather than written, so the engine is built to stay
+quiet unless it is sure. It takes its finite verb forms from the conjugation
+tables already on the cards and its infinitives from the verb cards, rather
+than guessing word class from endings, and rules that cannot be decided
+without parsing a sentence are left out entirely. About two thirds of
+sentences get a note; a wrong note would be worse than none.
+
 ## Run it
 
 No build step. Open `index.html` in a browser.
@@ -30,7 +70,10 @@ No build step. Open `index.html` in a browser.
 ```
 index.html           page shell, loads the scripts below
 assets/css/          styles
-assets/js/app.js     index and batch views
+assets/js/app.js     index, batch, print and grammar views
+assets/js/review.js  the flashcard session
+assets/js/srs.js     spaced repetition scheduling
+assets/js/grammar.js grammar rules and the notes on each sentence
 data/catalog.js      levels and batch titles
 data/<batch>.js      words and story for one batch
 ```
