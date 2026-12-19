@@ -58,8 +58,12 @@
     const B = (root.A1 && root.A1.batches) || {};
     for (const k of Object.keys(B)) for (const x of B[k].words || []) {
       if (/verb/i.test(x.ty || "")) INF.add(low(String(x.w).replace(/^sich\s+/, "")));
-      // the bolded forms in a conjugation table are authored and correct
-      for (const m of String(x.f || "").matchAll(/<b>([^<]+)<\/b>/g)) {
+      // The conjugation tables are authored and correct, but a separable verb bolds
+      // the prefix too: "ich <b>ziehe</b> ... <b>um</b>". Only the first bold in each
+      // comma-separated form is the finite verb; the rest is the prefix.
+      for (const seg of String(x.f || "").split(",")) {
+        const m = seg.match(/<b>([^<]+)<\/b>/);
+        if (!m) continue;
         const t = low(m[1]).trim();
         if (/^[a-zäöüß]+$/.test(t)) FIN.add(t);
       }
@@ -179,7 +183,15 @@
       add("neben", `${b(k)} = ${mean}, and the finite verb ${b(seg[seg.length - 1])} drops to the end of its clause.`);
       break;
     }
-    const relSeg = clauses.find(c => ["den", "dem", "denen", "deren", "dessen"].includes(low(c[0])) && c.length >= 3 && isFin(c[c.length - 1]));
+    // den/dem/deren/dessen can only be relative here. der/die/das are also articles,
+    // so they need the clause to be verb-final AND to not start a new subject.
+    const relSeg = clauses.slice(1).find(c => {
+      const h = low(c[0]);
+      if (c.length < 3 || !isFin(c[c.length - 1])) return false;
+      if (["den", "dem", "denen", "deren", "dessen"].includes(h)) return true;
+      if (!["der", "die", "das"].includes(h)) return false;
+      return !isUpper(c[1]) && !isFin(c[1]);        // ", die Jacke ist grau" and ", das ist schön" are main clauses
+    });
     if (relSeg) add("rel", `${b(relSeg[0])} opens a relative clause and the verb ${b(relSeg[relSeg.length - 1])} goes to its end.`);
 
     // --- prepositions: only when a determiner follows -------------------------

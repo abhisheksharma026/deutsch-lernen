@@ -354,7 +354,7 @@ function grammarPage() {
         <a href="#${e.b.id}">${e.t.title} &middot; batch ${e.b.n}</a></div>`).join("")}
     </section>`;
   };
-  const ids = Grammar.ORDER.filter(id => found.has(id));
+  const ids = Grammar.ORDER;          // the reference lists every rule, examples or not
   const groups = [
     ["Where the verb goes", ["v2", "wfrage", "jn", "neben", "rel", "sep", "modal", "zu-inf"]],
     ["Tenses and voice", ["perfekt", "passiv", "futur", "k2"]],
@@ -365,10 +365,10 @@ function grammarPage() {
   <header class="band"><div class="wrap">
     <a class="back" href="#">&larr; All batches</a>
     <h1>Every rule on this site</h1>
-    <p class="lead">The example sentences in all ${A1.tracks.reduce((a, t) => a + t.batches.filter(b => A1.batches[b.id]).length, 0)} batches are built out of these ${ids.length} rules and nothing else. Each batch page shows the ones it uses; this is the whole list, with sentences taken from the batches themselves.</p>
+    <p class="lead">These ${ids.length} rules are what the example sentences across all ${A1.tracks.reduce((a, t) => a + t.batches.filter(b => A1.batches[b.id]).length, 0)} batches are made of. Each batch page lists the ones it uses and can mark the sentences that use them; the two at the end are here because you need them, even though no machine can pick them out of a sentence reliably.</p>
   </div></header>
   ${groups.map(([title, list], i) => {
-    const have = list.filter(id => found.has(id));
+    const have = list.filter(id => Grammar.RULES[id]);
     if (!have.length) return "";
     return `<section class="band" style="${i % 2 ? "background:var(--band)" : ""}"><div class="wrap">
       <h2>${title}</h2><div class="ggrid">${have.map(row).join("")}</div></div></section>`;
