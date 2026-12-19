@@ -8,7 +8,12 @@
   const mark = s => s.replace(/\*(.+?)\*/g, "<mark>$1</mark>");
   const strip = s => String(s).replace(/\*(.+?)\*/g, "$1");
   const blank = s => s.replace(/\*(.+?)\*/g, (m, w) => `<span class="gap">${"&nbsp;".repeat(Math.min(14, Math.max(6, w.length)))}</span>`);
-  const today = () => new Date().toISOString().slice(0, 10);
+  // Local calendar day. toISOString() is UTC, which splits a Berlin evening in two.
+  const dayKey = d => { const x = d || new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  const today = () => dayKey();
+  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
+  // 11: sort(() => Math.random() - 0.5) is not a shuffle; it strongly favours the front.
+  const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
   const cfgLoad = () => { try { return JSON.parse(localStorage.getItem(CFG) || "{}") } catch (e) { return {} } };
   const cfgSave = c => { try { localStorage.setItem(CFG, JSON.stringify(c)) } catch (e) {} };
@@ -24,12 +29,36 @@
     return out;
   }
 
-  const norm = s => String(s).toLowerCase().replace(/^(der|die|das)\s+/, "").replace(/\s+/g, " ").replace(/ß/g, "ss").trim();
+  const norm = s => String(s).trim().toLowerCase().replace(/^(der|die|das)\s+/, "").replace(/\s+/g, " ").replace(/ß/g, "ss").trim();
+  // Two cards can differ only by case, and the site teaches that difference:
+  // Sie against sie, Ihr against ihr. Where that happens, case has to match.
+  let CASES = null;
+  function caseMatters(target, card) {
+    // A capitalised non-noun is marked in German: Sie, Ihr, Ski fahren. Nouns are
+    // capitalised anyway, so there we stay forgiving.
+    if (card && !card.a && /^[A-ZÄÖÜ]/.test(String(target))) return true;
+    if (!CASES) {
+      CASES = new Map();
+      const B = (root.A1 && root.A1.batches) || {};
+      for (const k of Object.keys(B)) for (const x of B[k].words || []) {
+        const n = String(x.w).toLowerCase();
+        if (!CASES.has(n)) CASES.set(n, new Set());
+        CASES.get(n).add(String(x.w));
+      }
+    }
+    const set = CASES.get(String(target).toLowerCase());
+    return !!set && set.size > 1;
+  }
   function correctTyped(word, typed) {
-    const a = norm(typed);
+    const raw = String(typed).trim();
+    const a = norm(raw);
     if (!a) return false;
-    const targets = [word.w, ...(word.v || []), ...String(word.w).split(" / ")];
-    return targets.some(t => norm(t) === a);
+    const targets = [];
+    const push = t => { t = String(t).trim(); if (t && !t.includes(" ... ")) targets.push(t); };
+    push(word.w);
+    String(word.w).split(" / ").forEach(push);
+    for (const v of word.v || []) String(v).split("|").forEach(push);   // v holds coverage patterns
+    return targets.some(t => caseMatters(t, word) ? raw === t : norm(t) === a);
   }
 
   function start() {
@@ -86,10 +115,10 @@
       cur.size = +b.dataset.sz; redraw();
     };
     $("#go").onclick = () => {
-      const queue = due.sort(() => Math.random() - 0.5).slice(0, cur.size);
-      for (const x of fresh.sort(() => Math.random() - 0.5)) { if (queue.length >= cur.size) break; queue.push(x); }
+      const queue = shuffle(due).slice(0, cur.size);
+      for (const x of shuffle(fresh)) { if (queue.length >= cur.size) break; queue.push(x); }
       if (!queue.length) { $("#note").textContent = "Nothing is due in those levels. Come back tomorrow, or tick another level."; return; }
-      run(queue.sort(() => Math.random() - 0.5));
+      run(shuffle(queue));
     };
   }
 
@@ -98,31 +127,38 @@
     const total = queue.length;
     let done = 0, right = 0, i = 0;
     const hist = [];                 // {key, prev, wasRight} so Back can undo a grade
+    const tried = new Set();         // cards already attempted, so a retry is not "first time"
     const app = $("#app");
 
     function finish() {
       const cfg = cfgLoad(), day = today();
-      if (cfg.last !== day) { cfg.streak = (cfg.last === new Date(Date.now() - 86400000).toISOString().slice(0, 10)) ? (cfg.streak || 0) + 1 : 1; cfg.last = day; }
+      if (cfg.last !== day) { cfg.streak = cfg.last === yesterday() ? (cfg.streak || 0) + 1 : 1; cfg.last = day; }
       cfgSave(cfg);
       document.onkeydown = null;
       app.innerHTML = `
       <header class="band"><div class="wrap">
-        <a class="back" href="#review">&larr; Review</a>
+        <a class="back" href="#review" id="rvagain2">&larr; Review</a>
         <h1>Done for now</h1>
-        <p class="lead">${total} cards, ${right} of them right first time. ${cfg.streak > 1 ? `That is day ${cfg.streak} in a row.` : "Come back tomorrow to start a streak."}</p>
-        <p style="margin-top:18px"><a class="chip solid big" href="#review">Another session</a> <a class="chip" href="#">All batches</a></p>
+        <p class="lead">${tried.size} cards, ${right} of them right first time. ${cfg.streak > 1 ? `That is day ${cfg.streak} in a row.` : "Come back tomorrow to start a streak."}</p>
+        <p style="margin-top:18px"><button class="chip solid big" id="rvagain">Another session</button> <a class="chip" href="#">All batches</a></p>
       </div></header>
       ${root.A1Foot ? root.A1Foot() : ""}`;
       window.scrollTo(0, 0);
+      const again = e => { e.preventDefault(); start(); };
+      $("#rvagain").onclick = again;
+      $("#rvagain2").onclick = again;
     }
 
     function grade(g, wasRight) {
       const item = queue[i];
       const key = item.w.w;
-      hist.push({ type: "grade", key, prev: st[key] ? { ...st[key] } : null, wasRight: !!wasRight, requeued: g === 0 });
+      const firstTry = !tried.has(key);
+      const scored = firstTry && !!wasRight;
+      hist.push({ type: "grade", key, prev: st[key] ? { ...st[key] } : null, scored, firstTry, requeued: g === 0 });
+      tried.add(key);
       st[key] = SRS.schedule(st[key] ? { ...st[key] } : SRS.fresh(), g, Date.now());
       SRS.save(st);
-      done++; if (wasRight) right++;
+      done++; if (scored) right++;
       if (g === 0) queue.push(item);           // a card you missed comes back before the end
       i++;
       if (i >= queue.length) return finish();
@@ -138,7 +174,8 @@
         if (h.prev) st[h.key] = h.prev; else delete st[h.key];
         SRS.save(st);
         done = Math.max(0, done - 1);
-        if (h.wasRight) right = Math.max(0, right - 1);
+        if (h.scored) right = Math.max(0, right - 1);
+        if (h.firstTry) tried.delete(h.key);
       }
       i--;
       card();
@@ -161,7 +198,7 @@
       const wider = pool().filter(x => x.track.id === item.track.id && x.w.w !== item.w.w);
       const seen = new Set([pick(item.w)]), out = [];
       for (const src of [same, wider]) {
-        for (const c of src.sort(() => Math.random() - 0.5)) {
+        for (const c of shuffle(src)) {
           const v = pick(c.w);
           if (!v || seen.has(v)) continue;
           seen.add(v); out.push(v);
@@ -192,11 +229,15 @@
 
       const head = `
       <div class="rv-bar"><i style="width:${pct}%"></i></div>
-      <div class="rv-top"><span>${done} done &middot; ${left} to go</span><a class="rv-exit" href="#review">End session</a></div>`;
+      <div class="rv-top"><span>${done} done &middot; ${left} to go</span><a class="rv-exit" href="#review" id="rvexit">End session</a></div>`;
 
       const opts = list => `<div class="rv-opts2">${list.map((o, n) =>
         `<button class="rv-opt" data-o="${esc(o.v)}"><span class="rv-num">${n + 1}</span><span>${o.label}</span></button>`).join("")}</div>`;
 
+      const onControl = () => {
+        const el = document.activeElement;
+        return !!el && el !== document.body && /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+      };
       let front = "", answer = null;     // answer = the value that counts as right
 
       if (kind === "gender") {
@@ -207,14 +248,14 @@
             `<button class="rv-fig c-${a}" data-o="${a}"><span>${FIG[a] || ""}</span><b lang="de">${a}</b><small>${who[a]}</small></button>`).join("")}</div>`;
       } else if (kind === "meaning") {
         answer = w.m;
-        const list = [{ v: w.m, label: esc(w.m) }].concat(distract(item, 4, x => x.m).map(m => ({ v: m, label: esc(m) }))).sort(() => Math.random() - 0.5);
+        const list = shuffle([{ v: w.m, label: esc(w.m) }].concat(distract(item, 4, x => x.m).map(m => ({ v: m, label: esc(m) }))));
         front = `<p class="rv-ask">What does it mean?</p>
           <div class="rv-word" lang="de">${art ? `<span class="rv-art c-${art}">${art}</span> ` : ""}${esc(w.w)}</div>
           <p class="rv-ctx" lang="de">${esc(strip(w.de))}</p>
           ${opts(list)}`;
       } else if (kind === "cloze") {
         answer = w.w;
-        const list = [{ v: w.w, label: esc(w.w) }].concat(distract(item, 4, x => x.w).map(m => ({ v: m, label: esc(m) }))).sort(() => Math.random() - 0.5);
+        const list = shuffle([{ v: w.w, label: esc(w.w) }].concat(distract(item, 4, x => x.w).map(m => ({ v: m, label: esc(m) }))));
         front = `<p class="rv-ask">Which word is missing?</p>
           <div class="rv-sent" lang="de">${blank(w.de)}</div>
           <p class="rv-hint">${esc(w.en)}</p>
@@ -235,6 +276,7 @@
       window.scrollTo(0, 0);
       $("#rvback").onclick = back;
       $("#rvskip").onclick = skip;
+      $("#rvexit").onclick = e => { e.preventDefault(); document.onkeydown = null; start(); };
 
       const answerBlock = () => `
         <div class="rv-answer">
@@ -260,12 +302,14 @@
         const go = () => grade(ok ? 2 : 0, ok);
         $("#next").onclick = go;
         document.onkeydown = e => {
+          if (onControl()) return;                       // let a focused button do its own job
           if (e.key === "ArrowLeft") { e.preventDefault(); back(); return; }
           if (e.key === " " || e.key === "Enter") { e.preventDefault(); go(); }
         };
       }
 
       const navKeys = e => {
+        if (onControl()) return true;
         if (e.key === "ArrowLeft") { e.preventDefault(); back(); return true; }
         if (e.key === "ArrowRight") { e.preventDefault(); skip(); return true; }
         return false;
@@ -279,7 +323,7 @@
           settle(ok, ok ? "" : `<p class="rv-yours">You wrote: <b lang="de">${esc(inp.value || "nothing")}</b></p>`);
         };
         $("#check").onclick = check;
-        inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); check(); } };
+        inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); check(); } };
         document.onkeydown = e => { if (document.activeElement !== inp) navKeys(e); };
       } else {
         const btns = [...document.querySelectorAll("[data-o]")];

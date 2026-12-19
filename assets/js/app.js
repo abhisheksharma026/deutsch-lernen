@@ -254,7 +254,10 @@ function batch(b) {
       idx.forEach(i => { const c = $("#w-" + i); if (c) c.classList.add("hit"); });
       const vis = idx.filter(i => { const c = $("#w-" + i); return c && c.style.display !== "none"; }).length;
       status.textContent = `${label}: ${idx.length} example${idx.length > 1 ? "s" : ""} on this page${vis < idx.length ? `, ${vis} of them shown by the current filter` : ""}.`;
-      $("#gjump").onclick = () => { const c = $("#w-" + idx[0]); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.focus && c.focus(); } };
+      $("#gjump").onclick = () => {
+        const first = idx.map(n => $("#w-" + n)).find(c => c && c.style.display !== "none") || $("#w-" + idx[0]);
+        if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
       $("#gclear").onclick = () => clear();
     };
   }
@@ -385,6 +388,7 @@ function foot() {
 }
 
 function route() {
+  document.onkeydown = null;          // the review session installs one; it must not outlive the route
   document.body.classList.remove("test");
   Coffee.stop();
   const id = location.hash.slice(1);

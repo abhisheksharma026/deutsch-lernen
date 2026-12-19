@@ -8,7 +8,28 @@
   // Learning steps for a card that is new or has just lapsed, then it graduates to days.
   const STEPS = [1 * MIN, 10 * MIN];
 
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") } catch (e) { return {} } };
+  const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+  // Anything in localStorage may be older, hand-edited or simply not an object.
+  function sane(r) {
+    if (!r || typeof r !== "object") return fresh();
+    const c = fresh();
+    c.ivl = Math.min(MAX_DAYS, Math.max(0, num(r.ivl, 0)));
+    c.ease = Math.max(MIN_EASE, Math.min(MAX_EASE, num(r.ease, 2.5)));
+    c.reps = Math.max(0, Math.round(num(r.reps, 0)));
+    c.lapses = Math.max(0, Math.round(num(r.lapses, 0)));
+    c.step = Math.max(0, Math.round(num(r.step, 0)));
+    const due = num(r.due, 0);
+    const far = Date.now() + (MAX_DAYS + 30) * DAY;
+    c.due = due > far ? Date.now() : due;        // a wild future date would hide the card for ever
+    return c;
+  }
+  const load = () => {
+    let raw; try { raw = JSON.parse(localStorage.getItem(KEY) || "{}") } catch (e) { raw = null }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const out = {};
+    for (const k of Object.keys(raw)) out[k] = sane(raw[k]);
+    return out;
+  };
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch (e) {} };
 
   const fresh = () => ({ due: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0, step: 0 });
@@ -53,12 +74,15 @@
       if (c.step < STEPS.length) { c.due = now + fuzz(STEPS[c.step]); return c; }
       c.ivl = 1; c.reps++; c.due = now + fuzz(DAY); return c;
     }
-    if (grade === 1) { c.ease = clamp(c.ease - 0.15); c.ivl = Math.max(1, c.ivl * 1.2); }
-    else if (grade === 2) { c.ivl = Math.max(1, c.ivl * c.ease); }
-    else { c.ease = clamp(c.ease + 0.15); c.ivl = Math.max(1, c.ivl * c.ease * 1.3); }
-    c.ivl = Math.min(MAX_DAYS, Math.round(c.ivl));
+    const was = c.ivl;
+    if (grade === 1) { c.ease = clamp(c.ease - 0.15); c.ivl = c.ivl * 1.2; }
+    else if (grade === 2) { c.ivl = c.ivl * c.ease; }
+    else { c.ease = clamp(c.ease + 0.15); c.ivl = c.ivl * c.ease * 1.3; }
+    // A remembered card always waits longer than last time. Without this, a card
+    // worn down to the minimum ease rounds 1 x 1.3 back to 1 and never escapes.
+    c.ivl = Math.min(MAX_DAYS, Math.max(was + 1, Math.round(c.ivl)));
     c.reps++;
-    c.due = now + fuzz(c.ivl * DAY);
+    c.due = now + Math.min(MAX_DAYS * DAY, fuzz(c.ivl * DAY));   // 12: the cap applies after the fuzz
     return c;
   }
 
@@ -83,5 +107,5 @@
 
   const isDue = (c, now) => !c || c.due <= (now || Date.now());
 
-  root.SRS = { KEY, load, save, fresh, schedule, preview, human, kind, isDue, typeable };
+  root.SRS = { KEY, load, save, fresh, sane, schedule, preview, human, kind, isDue, typeable };
 })(typeof window !== "undefined" ? window : globalThis);
