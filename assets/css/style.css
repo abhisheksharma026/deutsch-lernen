@@ -219,3 +219,54 @@ footer p{margin:0 0 8px;max-width:80ch}
 .rv-g.g3:hover{border-color:var(--das)}
 @media (max-width:460px){.rv-choices{gap:6px}.rv-fig svg{width:44px;height:50px}.rv-fig small{display:none}.rv-grades{grid-template-columns:repeat(2,1fr)}}
 .rv-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* the article character beside the word, and the grammar note behind an (i) */
+.top .fig{display:inline-flex;align-self:center}
+.top .fig svg{width:28px;height:32px;display:block}
+.ex{position:relative}
+.gi{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--soft);font:700 14px Figtree,serif;font-style:italic;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.gi:hover,.gi[aria-expanded=true]{color:var(--ink);border-color:var(--ink)}
+.ex .de,.ex .en{padding-right:30px}
+.grx{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5;color:var(--soft)}
+.grx p{margin:0 0 8px}
+.grx p:last-child{margin:0}
+.grx b{color:var(--ink)}
+.rv-word .fig svg{width:30px;height:34px;vertical-align:-7px;margin-right:4px}
+/* the rule strip at the top of a batch: a lean row of chips, two rows at most */
+.gstrip.shut{padding-bottom:8px}
+.gstrip{padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--band)}
+.grow1{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.grow1 h2{font-size:17px;margin:0}
+.gtog{font:800 17px Figtree,sans-serif;color:var(--ink);background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.gtog svg{width:12px;height:8px;flex:none;transition:transform .18s}
+.gstrip.shut .gtog svg{transform:rotate(-90deg)}
+.gtog span{font-size:14px;font-weight:600;color:var(--soft)}
+.grow1 h2 span{font-size:14px;font-weight:600;color:var(--soft);margin-left:6px}
+.gall{font-size:14px;color:var(--soft);min-height:44px;display:inline-flex;align-items:center}
+.gall:hover{color:var(--ink)}
+.grules{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.grule{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.grule:hover{border-color:var(--ink)}
+.grule[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grule[aria-pressed=true] .gn{background:color-mix(in srgb,var(--bg) 30%,transparent)}
+.gn{font-size:13px;font-weight:700;color:var(--soft);background:var(--band);border-radius:999px;padding:1px 7px}
+.grule[aria-pressed=true] .gn{color:var(--bg)}
+.gextra{display:none}
+.grules.open .gextra{display:inline-flex}
+.gmore{font-weight:600;color:var(--soft)}
+.gsay{margin-top:10px;font-size:15px;line-height:1.5}
+.gsay b{font-size:15px}
+.gsay span{color:var(--soft)}
+.gacts{display:inline-flex;gap:8px;margin-left:8px;vertical-align:middle}
+.gacts .chip{min-height:36px;font-size:14px}
+.gstatus{margin:6px 0 0;font-size:13px;color:var(--soft)}
+.card.hit{outline:2px solid var(--ink);outline-offset:2px}
+/* the grammar reference page */
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
+.grow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grow h3{margin:0 0 4px;font-size:17px;font-weight:800}
+.gline{margin:0 0 10px;color:var(--soft);font-size:15px;line-height:1.45}
+.gex{border-top:1px solid var(--line);padding-top:9px;margin-top:9px;font-size:15px}
+.gex div[lang=de]{font-weight:600}
+.gex .en{color:var(--soft)}
+.gex a{font-size:13px;color:var(--soft);text-decoration:none}
+.gex a:hover{color:var(--ink);text-decoration:underline}

@@ -1,0 +1,222 @@
+// Grammar notes for the example sentences.
+//
+// Precision first. A wrong note is worse than no note, so every rule here has to
+// be sure before it says anything, and several things German does are simply not
+// detectable without a parser, so they are not attempted.
+//
+// The lexicon is not guessed: the finite verb forms come from the conjugation
+// tables already written on the cards, and the infinitives from the verb cards
+// themselves. That is what keeps adjectives and nouns from being called verbs.
+(function (root) {
+  const strip = s => String(s).replace(/\*(.+?)\*/g, "$1");
+  const WORD = /[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß-]*/g;
+  const low = w => String(w).toLowerCase();
+  const b = w => `<b lang="de">${w}</b>`;
+  const isUpper = w => /^[A-ZÄÖÜ]/.test(w);
+
+  // The 24 rules this site uses. These statements are the thing worth remembering,
+  // and they are deliberately hedged where German is hedged.
+  const RULES = {
+    sep: ["Separable verb", "When the verb is first or second in the clause the prefix breaks off and waits at the end: sieht ... aus."],
+    modal: ["Modal verb", "The modal carries the ending and the other verb goes to the end of the clause as a plain infinitive, with no zu."],
+    perfekt: ["Perfekt", "Present-tense haben or sein plus the participle, which closes the clause. Most verbs take haben."],
+    passiv: ["Passive", "werden plus the participle. The doer can be named with von, or left out, which is usually the point."],
+    futur: ["Future with werden", "werden plus an infinitive. It can also be a guess about right now: Er wird zu Hause sein."],
+    k2: ["Konjunktiv II", "würde, hätte, wäre, könnte: polite requests, and things that are not the case."],
+    neben: ["Subordinate clause", "After weil, dass, obwohl, wenn and the rest, the finite verb goes to the end of its own clause."],
+    rel: ["Relative clause", "The pronoun takes its gender and number from the noun it describes, and its case from its job in its own clause. The verb goes to the end."],
+    wfrage: ["W-question", "The question phrase comes first, the finite verb straight after it."],
+    jn: ["Yes-or-no question", "Without a question word the finite verb normally comes first. In speech a plain statement with a rising tone also asks."],
+    v2: ["Verb second", "In an ordinary statement the finite verb is the second element, whatever you choose to put first."],
+    rfx: ["Reflexive verb", "Some verbs always carry mich, dich, sich; with others the pronoun changes the meaning rather than being required."],
+    "dat-v": ["Dative verb", "helfen, danken, gefallen, gehören: the person goes in the dative, with no preposition."],
+    "zu-inf": ["zu plus infinitive", "zu sits in front of the infinitive, and inside a separable verb: aufzustehen."],
+    contr: ["Merged preposition", "in + dem = im, zu + der = zur, an + das = ans."],
+    "dat-p": ["Dative preposition", "aus, außer, bei, gegenüber, mit, nach, seit, von, zu take the dative."],
+    "akk-p": ["Accusative preposition", "durch, für, gegen, ohne, um take the accusative. bis usually hands over to another preposition: bis zum Bahnhof."],
+    wechsel: ["Two-way preposition", "an, auf, hinter, in, neben, über, unter, vor, zwischen take either case. About a place: accusative for wohin, dative for wo."],
+    "gen-p": ["Genitive preposition", "wegen, während, trotz, statt take the genitive. The dative is common in speech and standard with a bare plural: wegen Geschäften."],
+    poss: ["Possessive", "mein, dein, sein, ihr and kein take the endings of ein, and those endings follow the noun, not the owner."],
+    adj: ["Adjective ending", "An adjective in front of a noun always takes an ending. After der, die or das it is -e or -en."],
+    nmask: ["Weak noun", "A few masculine nouns add -n or -en in every case but the nominative singular."],
+    nicht: ["nicht or kein", "kein negates a noun that has no article or an indefinite one; nicht does everything else, including nicht mein Auto."],
+    "verb-prep": ["Fixed preposition", "Some verbs select a preposition, and the pair fixes the case: sich beschweren über plus accusative."]
+  };
+  const ORDER = ["sep", "modal", "perfekt", "passiv", "futur", "k2", "neben", "rel", "wfrage", "jn", "v2",
+                 "verb-prep", "rfx", "dat-v", "zu-inf", "contr", "dat-p", "akk-p", "wechsel", "gen-p",
+                 "poss", "adj", "nmask", "nicht"];
+
+  // ---- lexicon, built once from the site's own content -----------------------
+  let FIN = null, INF = null;
+  const CORE_FIN = ("bin bist ist sind seid war warst waren wart habe hast hat haben habt hatte hatten " +
+    "werde wirst wird werden werdet wurde wurden kann kannst können könnt muss musst müssen müsst will willst " +
+    "wollen wollt soll sollst sollen sollt darf darfst dürfen dürft mag magst möchte möchtest möchten gibt " +
+    "weiß weißt wisst gehe gehst geht komme kommst kommt").split(" ");
+  function lexicon() {
+    if (FIN) return;
+    FIN = new Set(CORE_FIN); INF = new Set();
+    const B = (root.A1 && root.A1.batches) || {};
+    for (const k of Object.keys(B)) for (const x of B[k].words || []) {
+      if (/verb/i.test(x.ty || "")) INF.add(low(String(x.w).replace(/^sich\s+/, "")));
+      // the bolded forms in a conjugation table are authored and correct
+      for (const m of String(x.f || "").matchAll(/<b>([^<]+)<\/b>/g)) {
+        const t = low(m[1]).trim();
+        if (/^[a-zäöüß]+$/.test(t)) FIN.add(t);
+      }
+    }
+  }
+  const isFin = w => (lexicon(), FIN.has(low(w)));
+  const isInf = w => (lexicon(), INF.has(low(w)) || ["sein", "haben", "werden", "tun", "gehen", "machen", "lassen"].includes(low(w)));
+  // A participle we are willing to name: ge-...-t/-en, or a -iert verb. Nothing else,
+  // because ver-, be- and er- words are just as often adjectives.
+  const isPart = w => /^ge[a-zäöüß-]+(t|en)$/.test(low(w)) || /^[a-zäöüß-]+iert$/.test(low(w));
+  const SEIN_PART = ["gegangen", "gekommen", "gefahren", "geblieben", "gewesen", "geworden", "gestiegen",
+    "gefallen", "gewachsen", "gelaufen", "geflogen", "gereist", "gestorben", "aufgewacht", "eingeschlafen",
+    "aufgestanden", "angekommen", "eingezogen", "ausgezogen", "umgezogen", "passiert", "aufgewachsen"];
+
+  const PRON = ["ich", "du", "er", "sie", "es", "wir", "ihr", "man"];
+  const SUBJ_PRON = ["ich", "du", "er", "sie", "es", "wir", "man"];      // ihr is ambiguous with the possessive
+  const DET = ["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
+    "meinem", "meiner", "meinen", "meine", "mein", "deinem", "deiner", "deinen", "deine", "dein",
+    "seinem", "seiner", "seinen", "seine", "sein", "ihrem", "ihrer", "ihren", "ihre",
+    "unserem", "unserer", "unseren", "unsere", "keinem", "keiner", "keinen", "keine", "kein",
+    "diesem", "dieser", "diesen", "diese", "dieses", "allen", "alle", "jedem", "jeder", "jedes"];
+  const MODAL = { kann: "können", kannst: "können", könnt: "können", können: "können", muss: "müssen", musst: "müssen", müsst: "müssen", müssen: "müssen", will: "wollen", willst: "wollen", wollt: "wollen", wollen: "wollen", soll: "sollen", sollst: "sollen", sollt: "sollen", sollen: "sollen", darf: "dürfen", darfst: "dürfen", dürft: "dürfen", dürfen: "dürfen", möchte: "möchten", möchtest: "möchten", möchten: "möchten", möchtet: "möchten" };
+  const HABEN = ["habe", "hast", "hat", "haben", "habt"];
+  const SEIN = ["bin", "bist", "ist", "sind", "seid"];
+  const WERDEN = ["werde", "wirst", "wird", "werden", "werdet", "wurde", "wurden"];
+  const KONJ = { würde: "werden", würdest: "werden", würden: "werden", hätte: "haben", hätten: "haben", wäre: "sein", wären: "sein", könnte: "können", könnten: "können", müsste: "müssen", dürfte: "dürfen" };
+  // only the conjunctions that cannot also be a preposition or an adverb
+  const SUB = { weil: "because", dass: "that", obwohl: "although", damit: "so that", ob: "whether", bevor: "before", nachdem: "after", sobald: "as soon as", solange: "as long as", falls: "in case", wenn: "if, or whenever" };
+  const WFRAGE = ["wie", "was", "wo", "wohin", "woher", "wann", "warum", "wieso", "weshalb", "wer", "wen", "wem", "wessen", "welche", "welcher", "welches", "welchen", "welchem", "wofür", "womit", "worauf", "worüber", "woran", "wovon"];
+  const DAT_P = { aus: "out of, from", außer: "apart from", bei: "at, near", gegenüber: "opposite", mit: "with", nach: "after, to", seit: "since", von: "from, by", zu: "to" };
+  const AKK_P = { durch: "through", für: "for", gegen: "against", ohne: "without", um: "around, at" };
+  const WECHSEL = { an: "on, at", auf: "on", hinter: "behind", in: "in", neben: "next to", über: "over, about", unter: "under", vor: "in front of, before", zwischen: "between" };
+  const GEN_P = { wegen: "because of", trotz: "despite", statt: "instead of", anstatt: "instead of", innerhalb: "within", außerhalb: "outside" };
+  const CONTR = { im: ["in", "dem"], ins: ["in", "das"], am: ["an", "dem"], ans: ["an", "das"], zum: ["zu", "dem"], zur: ["zu", "der"], beim: ["bei", "dem"], vom: ["von", "dem"], aufs: ["auf", "das"], fürs: ["für", "das"] };
+  const DAT_V = { helfen: "helfen", hilft: "helfen", helfe: "helfen", hilfst: "helfen", danken: "danken", danke: "danken", dankt: "danken", gefallen: "gefallen", gefällt: "gefallen", gehören: "gehören", gehört: "gehören", gratulieren: "gratulieren", widersprechen: "widersprechen", zustimmen: "zustimmen" };
+  const POSS = {
+    e: "feminine or plural, nominative or accusative",
+    en: "masculine accusative, or dative plural",
+    em: "masculine or neuter, dative",
+    er: "feminine dative or genitive, or genitive plural",
+    es: "masculine or neuter, genitive",
+    "": "no ending, so masculine or neuter nominative, or neuter accusative"
+  };
+
+  function notes(card) {
+    const raw = String(card.de || "");
+    if (!raw) return [];
+    const text = strip(raw);
+    const ws = text.match(WORD) || [];
+    if (!ws.length) return [];
+    const lw = ws.map(low);
+    const ty = String(card.ty || "");
+    const out = [];
+    const add = (id, say) => { if (!out.some(n => n.id === id)) out.push({ id, label: RULES[id][0], say }); };
+
+    // clauses, so that an auxiliary is never paired with a verb from a different one
+    const clauses = text.split(/[,.;!?]/).map(c => (c.match(WORD) || [])).filter(c => c.length);
+    const endsSentence = /[?]\s*$/.test(text.trim());
+    const first = clauses[0] || ws;
+
+    // --- the verb bracket, inside one clause ---------------------------------
+    for (const c of clauses) {
+      const cl = c.map(low), last = c[c.length - 1], l = low(last);
+      const mi = cl.findIndex(w => MODAL[w]);
+      if (mi >= 0 && c.length > 2 && isInf(last) && mi < c.length - 1) add("modal", `${b(c[mi])} carries the ending, ${b(last)} waits at the end as a plain infinitive.`);
+      const wi = cl.findIndex(w => WERDEN.includes(w));
+      const hi = cl.findIndex(w => HABEN.includes(w));
+      const si = cl.findIndex(w => SEIN.includes(w));
+      if (wi >= 0 && (isPart(last) || l === "worden")) {
+        const part = l === "worden" ? c[c.length - 2] : last;
+        const von = cl.includes("von") ? ` The doer is named here, after ${b("von")}.` : " No doer is named here.";
+        if (part) add("passiv", `${b(c[wi])} + ${b(part)}.${von}`);
+      } else if (wi >= 0 && isInf(last) && wi < c.length - 1 && !isPart(last)) {
+        add("futur", `${b(c[wi])} + ${b(last)} at the end.`);
+      } else if (hi >= 0 && isPart(last)) {
+        add("perfekt", `${b(c[hi])} + ${b(last)}, which closes the clause.`);
+      } else if (si >= 0 && SEIN_PART.includes(l)) {
+        add("perfekt", `${b(c[si])} + ${b(last)}. Verbs of movement and of changing state take sein.`);
+      }
+      const ki = cl.findIndex(w => KONJ[w]);
+      if (ki >= 0) add("k2", `${b(c[ki])}, from ${b(KONJ[cl[ki]])}: a polite form, or something that is not the case.`);
+      if (cl.length > 2 && low(c[c.length - 2]) === "zu" && isInf(last)) add("zu-inf", `${b("zu " + last)} closes the clause.`);
+    }
+
+    // --- separable prefix ----------------------------------------------------
+    if (/split|separable/i.test(ty)) {
+      const stem = low(String(card.w).replace(/^sich\s+/, ""));
+      const pre = ["zurück", "zusammen", "herunter", "vorbei", "weiter", "zurecht", "entgegen", "hinaus", "hinein",
+                   "voran", "fest", "statt", "teil", "durch", "nach", "aus", "auf", "ein", "mit", "vor", "ab",
+                   "an", "bei", "her", "hin", "los", "um", "weg", "zu"].find(x => stem.startsWith(x));
+      const at = pre ? lw.lastIndexOf(pre) : -1;
+      const unsplit = lw.some(w => w === stem || w.endsWith(stem) || (w.startsWith("ge") && w.includes(stem.slice(pre ? pre.length : 0, -2))));
+      const clauseEnd = at >= 0 && clauses.some(c => low(c[c.length - 1]) === pre);
+      if (pre && at > 0 && clauseEnd && !unsplit && !DET.includes(lw[at + 1] || "")) {
+        add("sep", `${b(card.w)} has split: ${b(pre)} is sitting at the end of the clause.`);
+      }
+    }
+
+    // --- question and statement shape ---------------------------------------
+    if (endsSentence) {
+      if (WFRAGE.includes(lw[0])) {
+        const vi = ws.findIndex((w, i) => i > 0 && i < 4 && isFin(w));
+        add("wfrage", vi > 0 ? `${b(ws[0])} opens the question and the finite verb ${b(ws[vi])} comes straight after the question phrase.` : `${b(ws[0])} opens the question; the finite verb follows the question phrase.`);
+      } else if (isFin(ws[0]) && ws.length > 1 && (PRON.includes(lw[1]) || DET.includes(lw[1]))) {
+        add("jn", `No question word, so the finite verb ${b(ws[0])} comes first, ahead of ${b(ws[1])}.`);
+      }
+    } else if (SUBJ_PRON.includes(lw[0]) && ws.length > 2 && isFin(ws[1])) {
+      add("v2", `${b(ws[1])} is the second element, straight after ${b(ws[0])}.`);
+    }
+
+    // --- subordinate and relative clauses ------------------------------------
+    for (const [k, mean] of Object.entries(SUB)) {
+      const at = lw.indexOf(k);
+      if (at < 0) continue;
+      const seg = clauses.find(c => low(c[0]) === k);
+      if (!seg || seg.length < 3 || !isFin(seg[seg.length - 1])) continue;
+      add("neben", `${b(k)} = ${mean}, and the finite verb ${b(seg[seg.length - 1])} drops to the end of its clause.`);
+      break;
+    }
+    const relSeg = clauses.find(c => ["den", "dem", "denen", "deren", "dessen"].includes(low(c[0])) && c.length >= 3 && isFin(c[c.length - 1]));
+    if (relSeg) add("rel", `${b(relSeg[0])} opens a relative clause and the verb ${b(relSeg[relSeg.length - 1])} goes to its end.`);
+
+    // --- prepositions: only when a determiner follows -------------------------
+    for (let i = 0; i < ws.length; i++) {
+      const w = lw[i], nx = lw[i + 1] || "";
+      if (CONTR[w] && !/sten$/.test(nx)) add("contr", `${b(ws[i])} = ${b(CONTR[w][0])} + ${b(CONTR[w][1])}.`);
+      if (!DET.includes(nx)) continue;
+      if (DAT_P[w]) add("dat-p", `${b(w)} (${DAT_P[w]}) takes the dative, so ${b(ws[i + 1])}.`);
+      else if (AKK_P[w]) add("akk-p", `${b(w)} (${AKK_P[w]}) takes the accusative, so ${b(ws[i + 1])}.`);
+      else if (WECHSEL[w]) add("wechsel", `${b(w)} (${WECHSEL[w]}) takes either case. About a place: accusative for wohin, dative for wo.`);
+      else if (GEN_P[w]) add("gen-p", `${b(w)} (${GEN_P[w]}) takes the genitive.`);
+    }
+
+    // --- endings and little words --------------------------------------------
+    for (let i = 0; i < ws.length; i++) {
+      const m = ws[i].match(/^(mein|dein|sein|unser|euer|kein|ihr)(e|en|em|er|es)?$/i);
+      if (!m) continue;
+      const stem = low(m[1]), end = low(m[2] || "");
+      if (stem === "ihr" && !end) continue;                     // bare ihr is the pronoun just as often
+      if (stem === "sein" && !end && !isUpper(ws[i + 1] || "")) continue;   // sein is also the verb
+      if (!isUpper(ws[i + 1] || "")) continue;
+      add("poss", `${b(ws[i])}: ${POSS[end]}. The ending follows ${b(ws[i + 1])}, not the owner.`);
+      break;
+    }
+    if (lw.includes("nicht")) add("nicht", `${b("nicht")} is the general negator. ${b("kein")} is for a noun with no article or an indefinite one: kein Geld.`);
+    if (/reflexiv/i.test(ty)) {
+      const want = { ich: "mich", du: "dich", wir: "uns", ihr: "euch" }[lw[0]] || "sich";
+      const got = lw.includes(want) ? want : ["mich", "dich", "sich", "uns", "euch"].find(p => lw.includes(p));
+      if (got) add("rfx", `${b(card.w)} carries its pronoun: ${b(got)} here.`);
+    }
+    const dv = lw.findIndex(w => DAT_V[w]);
+    if (dv >= 0) add("dat-v", `${b(DAT_V[lw[dv]])} puts the person in the dative: ${b("Ich helfe dir")}, not dich.`);
+    if (/weak/i.test(ty)) add("nmask", `${b(card.w)} adds -n or -en in every case but the nominative singular.`);
+
+    out.sort((a, c) => ORDER.indexOf(a.id) - ORDER.indexOf(c.id));
+    return out.slice(0, 4);
+  }
+
+  root.Grammar = { notes, RULES, ORDER };
+})(typeof window !== "undefined" ? window : globalThis);

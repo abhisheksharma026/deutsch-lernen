@@ -24,6 +24,15 @@ const kind = x => x.a ? "noun" : (x.ty.startsWith("verb") ? "verb" : "other");
 const mark = s => s.replace(/\*(.+?)\*/g, "<mark>$1</mark>");
 const esc = s => String(s).replace(/"/g, "&quot;");
 
+// Grammar notes for an example sentence, folded away behind a small (i).
+function gr(x, i) {
+  const n = (window.Grammar ? Grammar.notes(x) : []);
+  if (!n.length) return "";
+  const id = "gr-" + i;
+  return `<button class="gi" aria-expanded="false" aria-controls="${id}" title="Why the sentence is built this way">i</button>
+  <div class="grx" id="${id}" hidden>${n.map(o => `<p><b>${o.label}.</b> ${o.say}</p>`).join("")}</div>`;
+}
+
 function index() {
   document.title = "Deutsch lernen";
   const known = b => { const W = A1.batches[b.id].words, k = load(b.id); return [W.filter(x => k[x.w]).length, W.length]; };
@@ -55,13 +64,46 @@ function index() {
       <div><b>2. Test yourself</b><p>Turn on Test me. Meanings blur out. Tap a card to check, and tick it when it is solid.</p></div>
       <div><b>3. Come back</b><p>Next day, open <a href="#review">Review</a>. It picks the words that are about to slip and asks for them four different ways, a short session at a time.</p></div>
     </div>
-    <p style="margin-top:20px"><a class="chip solid big" href="#review">Review with flashcards</a> <a class="chip" href="#print">Print all words</a> <button class="chip warn" id="resetAll">Reset all progress</button></p>
+    <p style="margin-top:20px"><a class="chip solid big" href="#review">Review with flashcards</a> <a class="chip" href="#grammar">Grammar rules</a> <a class="chip" href="#print">Print all words</a> <button class="chip warn" id="resetAll">Reset all progress</button></p>
     <div class="ask" id="askAll"><span>Clear every tick in every batch?</span><button class="chip solid" id="yesAll">Clear all</button><button class="chip" id="noAll">Cancel</button></div>
   </div></section>
   ${foot()}`;
   $("#resetAll").onclick = () => $("#askAll").classList.add("on");
   $("#noAll").onclick = () => $("#askAll").classList.remove("on");
   $("#yesAll").onclick = () => { all().forEach(b => { try { localStorage.removeItem(key(b.id)) } catch (e) {} }); index(); };
+}
+
+// The grammar rules that actually turn up in this batch, as a lean row of chips.
+// A bounded preview keeps it to a couple of rows; picking one explains it and
+// marks the sentences that use it. No card grid, no auto-scrolling.
+const PREVIEW = 8;
+function ruleStrip(W) {
+  if (!window.Grammar) return "";
+  const hit = new Map();
+  W.forEach((x, i) => { for (const n of Grammar.notes(x)) { if (!hit.has(n.id)) hit.set(n.id, []); hit.get(n.id).push(i); } });
+  const ids = Grammar.ORDER.filter(id => hit.has(id));
+  if (!ids.length) return "";
+  const chip = (id, extra) => {
+    const n = hit.get(id).length;
+    return `<button class="grule${extra}" data-r="${id}" data-i="${hit.get(id).join(",")}" aria-pressed="false">
+      ${Grammar.RULES[id][0]} <span class="gn">${n}</span></button>`;
+  };
+  const more = ids.length > PREVIEW;
+  return `<div class="gstrip"><div class="wrap">
+    <div class="grow1">
+      <h2 id="gh"><button class="gtog" id="gtog" aria-expanded="true" aria-controls="gbody">
+        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Grammar <span>${ids.length} rules on this page</span></button></h2>
+      <a class="gall" href="#grammar">All 24 rules</a>
+    </div>
+    <div id="gbody"><div class="grules" role="group" aria-labelledby="gh">
+      ${ids.slice(0, PREVIEW).map(id => chip(id, "")).join("")}
+      ${more ? ids.slice(PREVIEW).map(id => chip(id, " gextra")).join("") : ""}
+      ${more ? `<button class="grule gmore" id="gmore" aria-expanded="false">Show all ${ids.length}</button>` : ""}
+    </div>
+    <div class="gsay" id="gsay" hidden></div>
+    <p class="gstatus" id="gstatus" role="status" aria-live="polite"></p></div>
+  </div></div>`;
 }
 
 function batch(b) {
@@ -73,11 +115,11 @@ function batch(b) {
 
   const card = x => `<article class="card${known[x.w] ? " done" : ""}" id="w-${W.indexOf(x)}" data-w="${esc(x.w)}" data-k="${kind(x)}" style="--k:${col(x)}">
     <button class="known" aria-label="Mark ${esc(x.w)} as known" aria-pressed="${!!known[x.w]}">&#10003;</button>
-    <div class="top" lang="de">${x.a ? `<span class="art">${x.a}</span>` : ""}<span class="word">${x.w}</span>${x.pl ? `<span class="pl">pl. ${x.pl}</span>` : ""}</div>
+    <div class="top" lang="de">${x.a && !x.plOnly ? `<span class="fig" aria-hidden="true">${FIG[x.a]}</span>` : ""}${x.a ? `<span class="art">${x.a}</span>` : ""}<span class="word">${x.w}</span>${x.pl ? `<span class="pl">pl. ${x.pl}</span>` : ""}</div>
     <div class="tag">${x.ty}</div>
     <p class="mean q">${x.m}</p>
     ${x.f ? `<p class="forms q" lang="de">${x.f}</p>` : ""}
-    <div class="ex"><div class="de" lang="de">${mark(x.de)}</div><div class="en q">${x.en}</div></div>
+    <div class="ex">${gr(x, W.indexOf(x))}<div class="de" lang="de">${mark(x.de)}</div><div class="en q">${x.en}</div></div>
     ${x.tip ? `<p class="tip q">${x.tip}</p>` : ""}
     ${x.sc ? `<div class="scene">${x.sc}</div>` : ""}
     <button class="reveal" aria-expanded="false" aria-controls="w-${W.indexOf(x)}">Show answer</button>
@@ -116,6 +158,7 @@ function batch(b) {
     <div class="prog"><span id="pc"></span><div class="meter"><i id="pm"></i></div></div>
     <div class="ask" id="ask"><span>Clear all ticks in this batch and start over?</span><button class="chip solid" id="yes">Clear ticks</button><button class="chip" id="no">Cancel</button></div>
   </div></div>
+  ${ruleStrip(W)}
   <main id="main">${B.groups.map((g, j) => `<section class="band" style="${j % 2 ? "background:var(--band)" : ""}"><div class="wrap"><h2>${g.t}</h2><p class="sub">${g.s}</p><div class="grid">${W.filter(x => x.g === g.id).map(card).join("")}</div></div></section>`).join("")}</main>
   ${story}
   <section class="band"><div class="wrap pn">${nav(prev, "l")}${nav(next, "r")}</div></section>
@@ -152,6 +195,13 @@ function batch(b) {
     $("#ask").classList.remove("on"); prog(); apply();
   };
   main.onclick = e => {
+    const gi = e.target.closest(".gi");
+    if (gi) {
+      const box = document.getElementById(gi.getAttribute("aria-controls"));
+      const open = gi.getAttribute("aria-expanded") === "true";
+      gi.setAttribute("aria-expanded", !open); box.hidden = open;
+      return;
+    }
     const c = e.target.closest(".card"); if (!c) return;
     const k = e.target.closest(".known");
     if (k) {
@@ -161,6 +211,53 @@ function batch(b) {
     // The reveal button works with keyboard and screen readers; a tap anywhere else on the card is a mouse shortcut.
     if (testOn() && (e.target.closest(".reveal") || !e.target.closest("button, a"))) setOpen(c, !c.classList.contains("open"), ".q", "answer");
   };
+  const gtog = $("#gtog"), gbody = $("#gbody");
+  if (gtog) {
+    const KEY = "a1gram:open";
+    const want = (() => { try { return localStorage.getItem(KEY) !== "0" } catch (e) { return true } })();
+    const setOpen = o => {
+      gtog.setAttribute("aria-expanded", o); gbody.hidden = !o;
+      document.querySelector(".gstrip").classList.toggle("shut", !o);
+      try { localStorage.setItem(KEY, o ? "1" : "0") } catch (e) {}
+    };
+    setOpen(want);
+    gtog.onclick = () => setOpen(gtog.getAttribute("aria-expanded") !== "true");
+  }
+  const strip = document.querySelector(".grules");
+  if (strip) {
+    const say = $("#gsay"), status = $("#gstatus");
+    const clear = () => {
+      strip.querySelectorAll(".grule").forEach(o => o.setAttribute("aria-pressed", "false"));
+      main.querySelectorAll(".card").forEach(c => c.classList.remove("hit"));
+      say.hidden = true; status.textContent = "";
+    };
+    strip.onclick = e => {
+      const more = e.target.closest("#gmore");
+      if (more) {
+        const open = more.getAttribute("aria-expanded") === "true";
+        more.setAttribute("aria-expanded", !open);
+        strip.classList.toggle("open", !open);
+        more.textContent = open ? "Show all " + strip.querySelectorAll(".grule:not(.gmore)").length : "Show fewer";
+        return;
+      }
+      const btn = e.target.closest(".grule"); if (!btn) return;
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      clear();
+      if (!on) return;
+      btn.setAttribute("aria-pressed", "true");
+      const id = btn.dataset.r, idx = btn.dataset.i.split(",").map(Number);
+      const [label, line] = Grammar.RULES[id];
+      say.hidden = false;
+      say.innerHTML = `<b>${label}</b> <span>${line}</span>
+        <span class="gacts"><button class="chip" id="gjump">Go to the first one</button>
+        <button class="chip" id="gclear">Clear</button></span>`;
+      idx.forEach(i => { const c = $("#w-" + i); if (c) c.classList.add("hit"); });
+      const vis = idx.filter(i => { const c = $("#w-" + i); return c && c.style.display !== "none"; }).length;
+      status.textContent = `${label}: ${idx.length} example${idx.length > 1 ? "s" : ""} on this page${vis < idx.length ? `, ${vis} of them shown by the current filter` : ""}.`;
+      $("#gjump").onclick = () => { const c = $("#w-" + idx[0]); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.focus && c.focus(); } };
+      $("#gclear").onclick = () => clear();
+    };
+  }
   Coffee.start($("#pour"));
   if (S) {
     const st = $("#story");
@@ -235,6 +332,51 @@ function sheet() {
   $("#doprint").onclick = () => window.print();
 }
 
+// One page with every rule the site uses, each with real examples taken from the batches.
+function grammarPage() {
+  document.title = "Grammar | Deutsch lernen";
+  const found = new Map();
+  for (const t of A1.tracks) for (const bb of t.batches) {
+    const B = A1.batches[bb.id]; if (!B) continue;
+    for (const x of B.words) for (const n of Grammar.notes(x)) {
+      if (!found.has(n.id)) found.set(n.id, []);
+      const list = found.get(n.id);
+      if (list.length < 3) list.push({ x, t, b: bb });
+    }
+  }
+  const row = id => {
+    const [label, line] = Grammar.RULES[id];
+    const ex = found.get(id) || [];
+    return `<section class="grow" id="r-${id}">
+      <h3>${label}</h3>
+      <p class="gline">${line}</p>
+      ${ex.map(e => `<div class="gex"><div lang="de">${mark(e.x.de)}</div><div class="en">${e.x.en}</div>
+        <a href="#${e.b.id}">${e.t.title} &middot; batch ${e.b.n}</a></div>`).join("")}
+    </section>`;
+  };
+  const ids = Grammar.ORDER.filter(id => found.has(id));
+  const groups = [
+    ["Where the verb goes", ["v2", "wfrage", "jn", "neben", "rel", "sep", "modal", "zu-inf"]],
+    ["Tenses and voice", ["perfekt", "passiv", "futur", "k2"]],
+    ["Prepositions and case", ["dat-p", "akk-p", "wechsel", "gen-p", "contr", "verb-prep", "dat-v"]],
+    ["Endings and little words", ["poss", "adj", "nmask", "rfx", "nicht"]]
+  ];
+  app.innerHTML = `
+  <header class="band"><div class="wrap">
+    <a class="back" href="#">&larr; All batches</a>
+    <h1>Every rule on this site</h1>
+    <p class="lead">The example sentences in all ${A1.tracks.reduce((a, t) => a + t.batches.filter(b => A1.batches[b.id]).length, 0)} batches are built out of these ${ids.length} rules and nothing else. Each batch page shows the ones it uses; this is the whole list, with sentences taken from the batches themselves.</p>
+  </div></header>
+  ${groups.map(([title, list], i) => {
+    const have = list.filter(id => found.has(id));
+    if (!have.length) return "";
+    return `<section class="band" style="${i % 2 ? "background:var(--band)" : ""}"><div class="wrap">
+      <h2>${title}</h2><div class="ggrid">${have.map(row).join("")}</div></div></section>`;
+  }).join("")}
+  ${foot()}`;
+  window.scrollTo(0, 0);
+}
+
 function foot() {
   return `<footer class="band"><div class="wrap">
     <p>* Article memory method: the Superhero Technique by SmarterGerman (<a href="https://smartergerman.com/blog/german-articles/">smartergerman.com</a>). The idea of linking der, die and das to a Superhero, a Queen and a Big Fat German Baby is theirs; every scene, sentence and explanation on this site is original. Their free mini-course explains the method properly and is worth a look.</p>
@@ -248,6 +390,7 @@ function route() {
   const id = location.hash.slice(1);
   if (id === "print") return sheet();
   if (id === "review") return Review.start();
+  if (id === "grammar") return grammarPage();
   const b = all().find(x => x.id === id);
   if (b && ready(b)) batch(b); else index();
 }
