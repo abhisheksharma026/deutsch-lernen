@@ -96,7 +96,7 @@ section .sub{color:var(--soft);margin:0 0 16px;font-size:15px}
 .pn .r{text-align:end}
 .pn div{opacity:.55;border-style:dashed}
 footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
-footer p{margin:0 0 8px;max-width:80ch}
+footer p{margin:0 0 8px}
 @media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.cast{grid-template-columns:minmax(0,1fr)}.who svg{width:52px;height:58px}.prog{margin-left:0;width:100%}.prog .meter{flex:1}.pn{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
