@@ -64,5 +64,21 @@ A1.tracks = [
       { id: "a2-2-b9", n: 9, title: "Opinions and giving reasons" },
       { id: "a2-2-b10", n: 10, title: "Forms, contracts and bureaucracy" }
     ]
+  },
+  {
+    id: "b1-1", title: "B1.1", words: "about 160 words so far",
+    sub: "The jump to B1: work and qualifications, the German rental contract, the passive that officialdom speaks in, and the body you have to look after while doing all of it.",
+    batches: [
+      { id: "b1-1-b1", n: 1, title: "Work, pay and the office" },
+      { id: "b1-1-b2", n: 2, title: "Studying, training and qualifications" },
+      { id: "b1-1-b3", n: 3, title: "Renting, contracts and flat problems" },
+      { id: "b1-1-b4", n: 4, title: "The passive and how things get done" },
+      { id: "b1-1-b5", n: 5, title: "The body, food and staying well" },
+      { id: "b1-1-b6", n: 6, title: "News, media and sources" },
+      { id: "b1-1-b7", n: 7, title: "Relative clauses and saying which one" },
+      { id: "b1-1-b8", n: 8, title: "Travel, abroad and other countries" },
+      { id: "b1-1-b9", n: 9, title: "Society, money and politics" },
+      { id: "b1-1-b10", n: 10, title: "Character, conflict and getting on" }
+    ]
   }
 ];
