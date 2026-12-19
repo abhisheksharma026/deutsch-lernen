@@ -22,7 +22,7 @@ sentences, and a printable sheet of the whole word list.
 | A2.1 | Complete, 10 batches |
 | A2.2 | Complete, 10 batches |
 | B1.1 | Complete, 10 batches |
-| B1.2 | Planned |
+| B1.2 | In progress, 5 of 10 batches |
 
 ## Review mode
 
