@@ -96,6 +96,7 @@
     const st = SRS.load();
     const total = queue.length;
     let done = 0, right = 0, i = 0;
+    const hist = [];                 // {key, prev, wasRight} so Back can undo a grade
     const app = $("#app");
 
     function finish() {
@@ -117,6 +118,7 @@
     function grade(g, wasRight) {
       const item = queue[i];
       const key = item.w.w;
+      hist.push({ type: "grade", key, prev: st[key] ? { ...st[key] } : null, wasRight: !!wasRight, requeued: g === 0 });
       st[key] = SRS.schedule(st[key] ? { ...st[key] } : SRS.fresh(), g, Date.now());
       SRS.save(st);
       done++; if (wasRight) right++;
@@ -126,12 +128,39 @@
       card();
     }
 
+    // Step back over the last answer and put the card's schedule back as it was.
+    function back() {
+      if (!hist.length || !i) return;
+      const h = hist.pop();
+      if (h.requeued) queue.pop();              // take back the copy we added
+      if (h.type === "grade") {
+        if (h.prev) st[h.key] = h.prev; else delete st[h.key];
+        SRS.save(st);
+        done = Math.max(0, done - 1);
+        if (h.wasRight) right = Math.max(0, right - 1);
+      }
+      i--;
+      card();
+    }
+
+    // Move on without answering: the card keeps its old schedule and comes back later.
+    function skip() {
+      if (i >= queue.length) return;
+      const item = queue[i];
+      const requeued = !queue.slice(i + 1).includes(item);        // never stack it up twice
+      if (requeued) queue.push(item);
+      hist.push({ type: "skip", requeued });
+      i++;
+      card();
+    }
+
     function card() {
       const item = queue[i], w = item.w;
       const rec = st[w.w];
       const kind = SRS.kind(w, rec);
       const prev = SRS.preview(rec);
-      const pct = Math.round(done / Math.max(total, queue.length) * 100);
+      const left = queue.length - i;
+      const pct = Math.round(done / Math.max(1, done + left) * 100);
       const art = w.a && !w.plOnly ? w.a : null;
       const col = art ? `var(--${art})` : "var(--oth)";
       const shown = kind === "gender" ? "var(--oth)" : col;   // the stripe must not give the article away
@@ -140,13 +169,13 @@
 
       const head = `
       <div class="rv-bar"><i style="width:${pct}%"></i></div>
-      <div class="rv-top"><span>${done} of ${queue.length}</span><a class="rv-exit" href="#review">End session</a></div>`;
+      <div class="rv-top"><span>${done} done &middot; ${left} to go</span><a class="rv-exit" href="#review">End session</a></div>`;
 
-      let front = "", back = "", footer = "";
+      let front = "";
 
       if (kind === "gender") {
         front = `<p class="rv-ask">Which article?</p>
-          <div class="rv-word" lang="de"><span class="rv-blank">___</span> ${esc(w.w)}</div>
+          <div class="rv-word" lang="de"><span class="rv-blank" aria-hidden="true"></span>${esc(w.w)}</div>
           <div class="rv-choices">${["der", "die", "das"].map(a =>
             `<button class="rv-fig c-${a}" data-a="${a}"><span>${FIG[a] || ""}</span><b lang="de">${a}</b><small>${who[a]}</small></button>`).join("")}</div>`;
       } else if (kind === "meaning") {
@@ -170,8 +199,15 @@
         <article class="rv-card" style="--k:${shown}">
           <div class="rv-tag">${item.track.title} &middot; batch ${item.batch.n}${rec ? "" : " &middot; new"}</div>
           <div id="face">${front}</div>
-        </article></div>`;
+        </article>
+        <div class="rv-nav">
+          <button class="rv-step" id="rvback"${hist.length ? "" : " disabled"}>&larr; Back</button>
+          <span class="rv-keys">space to reveal &middot; 1 to 4 to grade</span>
+          <button class="rv-step" id="rvskip">Skip &rarr;</button>
+        </div></div>`;
       window.scrollTo(0, 0);
+      $("#rvback").onclick = back;
+      $("#rvskip").onclick = skip;
 
       const answerBlock = () => `
         <div class="rv-answer">
@@ -193,6 +229,7 @@
         $("#face").innerHTML = answerBlock() + grades();
         document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(+b.dataset.g, wasRight && +b.dataset.g > 0));
         document.onkeydown = e => {
+          if (nav(e)) return;
           const n = "1234".indexOf(e.key);
           if (n >= 0) { e.preventDefault(); grade(n, wasRight && n > 0); }
         };
@@ -208,9 +245,14 @@
           `<button class="chip solid big" id="next">Continue</button>`;
         const go = () => grade(ok ? 2 : 0, ok);
         $("#next").onclick = go;
-        document.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); go(); } };
+        document.onkeydown = e => { if (nav(e)) return; if (e.key === " " || e.key === "Enter") { e.preventDefault(); go(); } };
       }
 
+      const nav = e => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); back(); return true; }
+        if (e.key === "ArrowRight") { e.preventDefault(); skip(); return true; }
+        return false;
+      };
       document.onkeydown = null;
       if (kind === "gender") {
         document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
@@ -218,6 +260,7 @@
           settle(ok, ok || !w.sc ? "" : `<div class="rv-scene">${w.sc}</div>`);
         });
         document.onkeydown = e => {
+          if (nav(e)) return;
           const n = "123".indexOf(e.key);
           if (n >= 0) { e.preventDefault(); document.querySelectorAll("[data-a]")[n].click(); }
         };
@@ -231,7 +274,7 @@
         inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); check(); } };
       } else {
         $("#show").onclick = () => reveal(true);
-        document.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); reveal(true); } };
+        document.onkeydown = e => { if (nav(e)) return; if (e.key === " " || e.key === "Enter") { e.preventDefault(); reveal(true); } };
       }
     }
 
