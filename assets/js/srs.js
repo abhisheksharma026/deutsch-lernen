@@ -12,13 +12,19 @@
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch (e) {} };
 
   const fresh = () => ({ due: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0, step: 0 });
-  const fuzz = ms => Math.round(ms * (0.95 + Math.random() * 0.1));
+  // Reviews are spread by a few percent so they do not all fall on one day. The
+  // preview on the buttons is the unfuzzed figure, so what it promises is stable.
+  let FUZZ = true;
+  const fuzz = ms => FUZZ ? Math.round(ms * (0.95 + Math.random() * 0.1)) : Math.round(ms);
   const clamp = e => Math.max(MIN_EASE, Math.min(MAX_EASE, e));
 
   // What the four buttons will do, as text, before you press one.
   function preview(c) {
     const r = c || fresh();
-    return [0, 1, 2, 3].map(g => human(schedule({ ...r }, g, Date.now()).due - Date.now()));
+    const now = Date.now();
+    FUZZ = false;
+    try { return [0, 1, 2, 3].map(g => human(schedule({ ...r }, g, now).due - now)); }
+    finally { FUZZ = true; }
   }
 
   function human(ms) {
@@ -58,13 +64,24 @@
 
   // Which of the four drills to use. A word climbs the ladder as it is repeated,
   // and a word with no article skips the gender card.
+  // Some cards are grammar patterns rather than words: "ge- ... -t (regular)",
+  // "haben + Partizip", "21 to 99: back to front". Nobody can type those, so they
+  // never reach the writing drill.
+  function typeable(word) {
+    const w = String(word.w || "");
+    if (/pattern/i.test(String(word.ty || ""))) return false;
+    if (/\.\.\.|\+|:|\?|\d/.test(w)) return false;
+    return /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\u00df\- \/]*$/.test(w) && w.split(" ").length <= 4;
+  }
+
   function kind(word, c) {
     const hasGender = !!word.a && !word.plOnly;
-    const ladder = hasGender ? ["gender", "meaning", "cloze", "produce"] : ["meaning", "meaning", "cloze", "produce"];
+    const last = typeable(word) ? "produce" : "cloze";
+    const ladder = hasGender ? ["gender", "meaning", "cloze", last] : ["meaning", "meaning", "cloze", last];
     return ladder[Math.min((c && c.reps) || 0, 3)];
   }
 
   const isDue = (c, now) => !c || c.due <= (now || Date.now());
 
-  root.SRS = { KEY, load, save, fresh, schedule, preview, human, kind, isDue };
+  root.SRS = { KEY, load, save, fresh, schedule, preview, human, kind, isDue, typeable };
 })(typeof window !== "undefined" ? window : globalThis);
