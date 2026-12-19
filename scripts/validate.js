@@ -37,7 +37,9 @@ for (const [id, B] of Object.entries(A1.batches)) {
     if (x.g && !groups.has(x.g)) errors.push(`${where}: unknown group "${x.g}"`);
     if (x.de && !/\*.+?\*/.test(x.de)) errors.push(`${where}: example has no *highlighted* word`);
     if (x.a && !ARTICLES.includes(x.a)) errors.push(`${where}: article must be der, die or das`);
-    if (x.a && !x.plOnly && !x.sc) errors.push(`${where}: noun has no article scene`);
+    // noScene is a deliberate opt-out. The article scenes are comic by design, and
+    // some vocabulary must not carry a joke: see the history batch in B1.2.
+    if (x.a && !x.plOnly && !x.sc && !x.noScene) errors.push(`${where}: noun has no article scene`);
     // The whole article method rests on one character per article, so a scene that
     // stars the wrong one teaches the wrong gender. Check the bolded character.
     if (x.sc) {
