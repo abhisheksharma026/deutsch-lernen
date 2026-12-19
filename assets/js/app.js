@@ -9,6 +9,9 @@ const FIG = {
   das: '<svg viewBox="0 0 64 72" aria-hidden="true"><ellipse cx="32" cy="52" rx="24" ry="18" fill="var(--das)"/><circle cx="32" cy="24" r="17" fill="#f2c9a5"/><circle cx="26" cy="22" r="2.2" fill="#2a2a2a"/><circle cx="38" cy="22" r="2.2" fill="#2a2a2a"/><ellipse cx="32" cy="31" rx="4" ry="3" fill="#c76b6b"/><path d="M32 7 Q36 3 34 9" stroke="#2a2a2a" stroke-width="2" fill="none"/><rect x="28" y="30" width="8" height="4" rx="2" fill="#7fd1ff"/></svg>'
 };
 
+window.A1Fig = FIG;
+window.A1Foot = () => foot();
+
 // progress, per batch, in this browser only
 const key = id => "a1core:" + id; // kept stable so existing progress survives
 const load = id => { try { return JSON.parse(localStorage.getItem(key(id)) || "{}") } catch (e) { return {} } };
@@ -50,9 +53,9 @@ function index() {
     <div class="how">
       <div><b>1. Read a group</b><p>Say each German sentence out loud once. For nouns, picture the scene for 3 seconds.</p></div>
       <div><b>2. Test yourself</b><p>Turn on Test me. Meanings blur out. Tap a card to check, and tick it when it is solid.</p></div>
-      <div><b>3. Come back</b><p>Next day, filter by Not known yet. When the batch is done, reset the ticks a week later and run it again.</p></div>
+      <div><b>3. Come back</b><p>Next day, open <a href="#review">Review</a>. It picks the words that are about to slip and asks for them four different ways, a short session at a time.</p></div>
     </div>
-    <p style="margin-top:20px"><a class="chip" href="#print">Print all words</a> <button class="chip warn" id="resetAll">Reset all progress</button></p>
+    <p style="margin-top:20px"><a class="chip solid big" href="#review">Review with flashcards</a> <a class="chip" href="#print">Print all words</a> <button class="chip warn" id="resetAll">Reset all progress</button></p>
     <div class="ask" id="askAll"><span>Clear every tick in every batch?</span><button class="chip solid" id="yesAll">Clear all</button><button class="chip" id="noAll">Cancel</button></div>
   </div></section>
   ${foot()}`;
@@ -244,6 +247,7 @@ function route() {
   Coffee.stop();
   const id = location.hash.slice(1);
   if (id === "print") return sheet();
+  if (id === "review") return Review.start();
   const b = all().find(x => x.id === id);
   if (b && ready(b)) batch(b); else index();
 }
