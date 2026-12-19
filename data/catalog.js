@@ -80,5 +80,21 @@ A1.tracks = [
       { id: "b1-1-b9", n: 9, title: "Society, money and politics" },
       { id: "b1-1-b10", n: 10, title: "Character, conflict and getting on" }
     ]
+  },
+  {
+    id: "b1-2", title: "B1.2", words: "about 160 words so far",
+    sub: "The second half of B1: the machines and the science behind them, the law, how Germany talks about its own past, and the reported speech every news bulletin is written in.",
+    batches: [
+      { id: "b1-2-b1", n: 1, title: "Technology and being online" },
+      { id: "b1-2-b2", n: 2, title: "Science, research and evidence" },
+      { id: "b1-2-b3", n: 3, title: "Law, crime and the courts" },
+      { id: "b1-2-b4", n: 4, title: "History and how Germany remembers" },
+      { id: "b1-2-b5", n: 5, title: "Reporting what other people said" },
+      { id: "b1-2-b6", n: 6, title: "Art, film and books" },
+      { id: "b1-2-b7", n: 7, title: "Family, generations and life events" },
+      { id: "b1-2-b8", n: 8, title: "The written style" },
+      { id: "b1-2-b9", n: 9, title: "Food culture and eating out" },
+      { id: "b1-2-b10", n: 10, title: "Nature, weather and the outdoors" }
+    ]
   }
 ];
