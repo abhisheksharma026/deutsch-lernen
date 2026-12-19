@@ -66,7 +66,7 @@ A1.tracks = [
     ]
   },
   {
-    id: "b1-1", title: "B1.1", words: "about 160 words so far",
+    id: "b1-1", title: "B1.1", words: "about 320 words",
     sub: "The jump to B1: work and qualifications, the German rental contract, the passive that officialdom speaks in, and the body you have to look after while doing all of it.",
     batches: [
       { id: "b1-1-b1", n: 1, title: "Work, pay and the office" },
