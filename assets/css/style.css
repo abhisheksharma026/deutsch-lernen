@@ -284,3 +284,17 @@ footer p{margin:0 0 8px;max-width:80ch}
 .rv-step:disabled{opacity:.4;cursor:default}
 .rv-keys{font-size:13px;color:var(--soft);text-align:center}
 @media (max-width:460px){.rv-keys{display:none}}
+/* review: answer options, context line, and the marked-up result */
+.rv-ctx{font-size:16px;color:var(--soft);margin:-14px 0 22px;line-height:1.5}
+.rv-opts2{display:grid;gap:8px;text-align:left}
+.rv-opt{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit;font:600 16px Figtree,sans-serif;cursor:pointer;text-align:left;transition:border-color .12s,transform .12s}
+.rv-opt:hover{transform:translateY(-1px);border-color:var(--ink)}
+.rv-num{flex:none;width:24px;height:24px;border-radius:7px;background:var(--band);color:var(--soft);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rv-opt.was-right{border-color:var(--das);background:color-mix(in srgb,var(--das) 12%,transparent)}
+.rv-opt.was-wrong{opacity:.45}
+.rv-fig.was-right{border-color:var(--das);background:color-mix(in srgb,var(--das) 12%,transparent)}
+.rv-fig.was-wrong{opacity:.4}
+.rv-gram{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5;color:var(--soft);text-align:left}
+.rv-gram p{margin:0 0 6px}
+.rv-gram p:last-child{margin:0}
+.rv-gram b{color:var(--ink)}

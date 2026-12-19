@@ -6,6 +6,7 @@
   const CFG = "a1review:v1";
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const mark = s => s.replace(/\*(.+?)\*/g, "<mark>$1</mark>");
+  const strip = s => String(s).replace(/\*(.+?)\*/g, "$1");
   const blank = s => s.replace(/\*(.+?)\*/g, (m, w) => `<span class="gap">${"&nbsp;".repeat(Math.min(14, Math.max(6, w.length)))}</span>`);
   const today = () => new Date().toISOString().slice(0, 10);
 
@@ -154,39 +155,70 @@
       card();
     }
 
+    // Pick n-1 wrong answers, preferring the same batch so the choice is a real one.
+    function distract(item, n, pick) {
+      const same = pool().filter(x => x.batch.id === item.batch.id && x.w.w !== item.w.w);
+      const wider = pool().filter(x => x.track.id === item.track.id && x.w.w !== item.w.w);
+      const seen = new Set([pick(item.w)]), out = [];
+      for (const src of [same, wider]) {
+        for (const c of src.sort(() => Math.random() - 0.5)) {
+          const v = pick(c.w);
+          if (!v || seen.has(v)) continue;
+          seen.add(v); out.push(v);
+          if (out.length >= n - 1) return out;
+        }
+      }
+      return out;
+    }
+
     function card() {
       const item = queue[i], w = item.w;
       const rec = st[w.w];
       const kind = SRS.kind(w, rec);
-      const prev = SRS.preview(rec);
       const left = queue.length - i;
       const pct = Math.round(done / Math.max(1, done + left) * 100);
       const art = w.a && !w.plOnly ? w.a : null;
       const col = art ? `var(--${art})` : "var(--oth)";
-      const shown = kind === "gender" ? "var(--oth)" : col;   // the stripe must not give the article away
+      const shown = kind === "gender" ? "var(--oth)" : col;
       const who = { der: "Superhero", die: "Queen", das: "Big Fat Baby" };
       const FIG = root.A1Fig || {};
+
+      // One forward control at a time: Skip belongs to the question, Continue to the answer.
+      const nav = asking => `<div class="rv-nav">
+          <button class="rv-step" id="rvback"${hist.length ? "" : " disabled"}>&larr; Back</button>
+          <span class="rv-keys">${asking ? (kind === "produce" ? "type it, then Enter" : "1 to 4 to choose") : "Enter to continue"}</span>
+          ${asking ? `<button class="rv-step" id="rvskip">Skip &rarr;</button>` : `<span></span>`}
+        </div>`;
 
       const head = `
       <div class="rv-bar"><i style="width:${pct}%"></i></div>
       <div class="rv-top"><span>${done} done &middot; ${left} to go</span><a class="rv-exit" href="#review">End session</a></div>`;
 
-      let front = "";
+      const opts = list => `<div class="rv-opts2">${list.map((o, n) =>
+        `<button class="rv-opt" data-o="${esc(o.v)}"><span class="rv-num">${n + 1}</span><span>${o.label}</span></button>`).join("")}</div>`;
+
+      let front = "", answer = null;     // answer = the value that counts as right
 
       if (kind === "gender") {
+        answer = art;
         front = `<p class="rv-ask">Which article?</p>
           <div class="rv-word" lang="de"><span class="rv-blank" aria-hidden="true"></span>${esc(w.w)}</div>
           <div class="rv-choices">${["der", "die", "das"].map(a =>
-            `<button class="rv-fig c-${a}" data-a="${a}"><span>${FIG[a] || ""}</span><b lang="de">${a}</b><small>${who[a]}</small></button>`).join("")}</div>`;
+            `<button class="rv-fig c-${a}" data-o="${a}"><span>${FIG[a] || ""}</span><b lang="de">${a}</b><small>${who[a]}</small></button>`).join("")}</div>`;
       } else if (kind === "meaning") {
+        answer = w.m;
+        const list = [{ v: w.m, label: esc(w.m) }].concat(distract(item, 4, x => x.m).map(m => ({ v: m, label: esc(m) }))).sort(() => Math.random() - 0.5);
         front = `<p class="rv-ask">What does it mean?</p>
           <div class="rv-word" lang="de">${art ? `<span class="rv-art c-${art}">${art}</span> ` : ""}${esc(w.w)}</div>
-          <button class="chip solid big" id="show">Show answer</button>`;
+          <p class="rv-ctx" lang="de">${esc(strip(w.de))}</p>
+          ${opts(list)}`;
       } else if (kind === "cloze") {
+        answer = w.w;
+        const list = [{ v: w.w, label: esc(w.w) }].concat(distract(item, 4, x => x.w).map(m => ({ v: m, label: esc(m) }))).sort(() => Math.random() - 0.5);
         front = `<p class="rv-ask">Which word is missing?</p>
           <div class="rv-sent" lang="de">${blank(w.de)}</div>
           <p class="rv-hint">${esc(w.en)}</p>
-          <button class="chip solid big" id="show">Show answer</button>`;
+          ${opts(list)}`;
       } else {
         front = `<p class="rv-ask">Write it in German</p>
           <div class="rv-mean">${esc(w.m)}</div>
@@ -199,12 +231,7 @@
         <article class="rv-card" style="--k:${shown}">
           <div class="rv-tag">${item.track.title} &middot; batch ${item.batch.n}${rec ? "" : " &middot; new"}</div>
           <div id="face">${front}</div>
-        </article>
-        <div class="rv-nav">
-          <button class="rv-step" id="rvback"${hist.length ? "" : " disabled"}>&larr; Back</button>
-          <span class="rv-keys">space to reveal &middot; 1 to 4 to grade</span>
-          <button class="rv-step" id="rvskip">Skip &rarr;</button>
-        </div></div>`;
+        </article>${nav(true)}</div>`;
       window.scrollTo(0, 0);
       $("#rvback").onclick = back;
       $("#rvskip").onclick = skip;
@@ -216,26 +243,11 @@
           <div class="rv-ex"><div lang="de">${mark(w.de)}</div><div class="rv-hint">${esc(w.en)}</div></div>
           ${w.f ? `<p class="rv-forms" lang="de">${w.f}</p>` : ""}
           ${w.tip ? `<p class="rv-tip">${esc(w.tip)}</p>` : ""}
+          ${window.Grammar && Grammar.notes(w).length ? `<div class="rv-gram">${Grammar.notes(w).map(o => `<p><b>${o.label}.</b> ${o.say}</p>`).join("")}</div>` : ""}
           <a class="rv-jump" href="#${item.batch.id}">Open the card in ${item.track.title} batch ${item.batch.n}</a>
         </div>`;
 
-      const grades = () => `<div class="rv-grades">${
-        ["Again", "Hard", "Good", "Easy"].map((lab, g) =>
-          `<button class="rv-g g${g}" data-g="${g}"><b>${lab}</b><small>${prev[g]}</small></button>`).join("")}</div>`;
-
-      function reveal(wasRight) {
-        const box = document.querySelector(".rv-card");
-        if (box) box.style.setProperty("--k", col);
-        $("#face").innerHTML = answerBlock() + grades();
-        document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(+b.dataset.g, wasRight && +b.dataset.g > 0));
-        document.onkeydown = e => {
-          if (nav(e)) return;
-          const n = "1234".indexOf(e.key);
-          if (n >= 0) { e.preventDefault(); grade(n, wasRight && n > 0); }
-        };
-      }
-
-      // Multiple choice and typing mark themselves: right counts as Good, wrong as Again.
+      // Everything is marked automatically: right counts as Good, wrong as Again.
       function settle(ok, extra) {
         const box = document.querySelector(".rv-card");
         if (box) box.style.setProperty("--k", col);
@@ -243,28 +255,24 @@
           `<p class="rv-verdict ${ok ? "ok" : "no"}">${ok ? "Right" : "Not quite"}</p>` +
           (extra || "") + answerBlock() +
           `<button class="chip solid big" id="next">Continue</button>`;
+        document.querySelector(".rv-nav").outerHTML = nav(false);
+        $("#rvback").onclick = back;
         const go = () => grade(ok ? 2 : 0, ok);
         $("#next").onclick = go;
-        document.onkeydown = e => { if (nav(e)) return; if (e.key === " " || e.key === "Enter") { e.preventDefault(); go(); } };
+        document.onkeydown = e => {
+          if (e.key === "ArrowLeft") { e.preventDefault(); back(); return; }
+          if (e.key === " " || e.key === "Enter") { e.preventDefault(); go(); }
+        };
       }
 
-      const nav = e => {
+      const navKeys = e => {
         if (e.key === "ArrowLeft") { e.preventDefault(); back(); return true; }
         if (e.key === "ArrowRight") { e.preventDefault(); skip(); return true; }
         return false;
       };
+
       document.onkeydown = null;
-      if (kind === "gender") {
-        document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
-          const ok = b.dataset.a === art;
-          settle(ok, ok || !w.sc ? "" : `<div class="rv-scene">${w.sc}</div>`);
-        });
-        document.onkeydown = e => {
-          if (nav(e)) return;
-          const n = "123".indexOf(e.key);
-          if (n >= 0) { e.preventDefault(); document.querySelectorAll("[data-a]")[n].click(); }
-        };
-      } else if (kind === "produce") {
+      if (kind === "produce") {
         const inp = $("#typed"); inp.focus();
         const check = () => {
           const ok = correctTyped(w, inp.value);
@@ -272,12 +280,21 @@
         };
         $("#check").onclick = check;
         inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); check(); } };
+        document.onkeydown = e => { if (document.activeElement !== inp) navKeys(e); };
       } else {
-        $("#show").onclick = () => reveal(true);
-        document.onkeydown = e => { if (nav(e)) return; if (e.key === " " || e.key === "Enter") { e.preventDefault(); reveal(true); } };
+        const btns = [...document.querySelectorAll("[data-o]")];
+        btns.forEach(bn => bn.onclick = () => {
+          const ok = bn.dataset.o === answer;
+          btns.forEach(o => o.classList.add(o.dataset.o === answer ? "was-right" : "was-wrong"));
+          settle(ok, ok || kind !== "gender" || !w.sc ? "" : `<div class="rv-scene">${w.sc}</div>`);
+        });
+        document.onkeydown = e => {
+          if (navKeys(e)) return;
+          const n = "1234".indexOf(e.key);
+          if (n >= 0 && btns[n]) { e.preventDefault(); btns[n].click(); }
+        };
       }
     }
-
     card();
   }
 
