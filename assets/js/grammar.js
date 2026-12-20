@@ -20,6 +20,7 @@
     sep: ["Separable verb", "When the verb is first or second in the clause the prefix breaks off and waits at the end: sieht ... aus."],
     modal: ["Modal verb", "The modal carries the ending; the other verb is a plain infinitive with no zu. In a main clause it closes the clause, in a subordinate one the modal follows it."],
     perfekt: ["Perfekt", "Present-tense haben or sein plus the participle. In a main clause the participle closes the clause; in a subordinate one the auxiliary comes after it. Most verbs take haben."],
+    praet: ["Präteritum", "The simple past, and the past tense German writes in. Regular verbs add -te to the stem: er wohnte. Strong verbs change the vowel instead: er ging, er kam. A few mixed verbs do both: er brachte, er wusste. Speech mostly uses the Perfekt, but sein, haben and the modals stay in the Präteritum even when spoken."],
     passiv: ["Passive with werden", "werden plus the participle. The doer can be named with von, or left out, which is usually the point. sein plus a participle is a different construction, describing a state."],
     futur: ["Future with werden", "werden plus an infinitive. It can also be a guess about right now: Er wird zu Hause sein."],
     k2: ["Konjunktiv II", "würde, hätte, wäre, könnte: polite requests, wishes, and anything hypothetical or contrary to fact."],
@@ -42,7 +43,7 @@
     nicht: ["nicht or kein", "kein is the usual way to negate an indefinite or article-less noun. nicht does everything else, and can contrast a whole phrase: nicht um Geld, nicht mein Auto."],
     "verb-prep": ["Fixed preposition", "Some verbs select a preposition, and the pair fixes the case: sich beschweren über plus accusative."]
   };
-  const ORDER = ["sep", "modal", "perfekt", "passiv", "futur", "k2", "neben", "rel", "wfrage", "jn", "v2",
+  const ORDER = ["sep", "modal", "perfekt", "praet", "passiv", "futur", "k2", "neben", "rel", "wfrage", "jn", "v2",
                  "verb-prep", "rfx", "dat-v", "zu-inf", "contr", "dat-p", "akk-p", "wechsel", "gen-p",
                  "poss", "adj", "nmask", "nicht"];
 
@@ -79,6 +80,63 @@
   const SEIN_PART = ["gegangen", "gekommen", "gefahren", "geblieben", "gewesen", "geworden", "gestiegen",
     "gefallen", "gewachsen", "gelaufen", "geflogen", "gereist", "gestorben", "aufgewacht", "eingeschlafen",
     "aufgestanden", "angekommen", "eingezogen", "ausgezogen", "umgezogen", "passiert", "aufgewachsen"];
+
+  // Strong and irregular Praeteritum forms. A closed, hand-checked list: these
+  // cannot be derived, and guessing at a vowel change would invent verbs.
+  const MIXED = ("hatte hattest hatten hattet konnte konnten konntest musste mussten musstest " +
+    "wollte wollten wolltest sollte sollten solltest durfte durften mochte mochten " +
+    "brachte brachten dachte dachten wusste wussten kannte kannten nannte nannten").split(" ");
+  const STRONG = {
+    war: "sein", warst: "sein", waren: "sein", wart: "sein",
+    hatte: "haben", hattest: "haben", hatten: "haben", hattet: "haben",
+    wurde: "werden", wurdest: "werden", wurden: "werden", wurdet: "werden",
+    konnte: "können", konnten: "können", konntest: "können", musste: "müssen", mussten: "müssen", musstest: "müssen",
+    wollte: "wollen", wollten: "wollen", wolltest: "wollen", sollte: "sollen", sollten: "sollen", solltest: "sollen",
+    durfte: "dürfen", durften: "dürfen", mochte: "mögen", mochten: "mögen",
+    ging: "gehen", gingen: "gehen", kam: "kommen", kamen: "kommen",
+    gab: "geben", gaben: "geben", nahm: "nehmen", nahmen: "nehmen",
+    sah: "sehen", sahen: "sehen", fand: "finden", fanden: "finden",
+    stand: "stehen", standen: "stehen", blieb: "bleiben", blieben: "bleiben",
+    "hieß": "heißen", "hießen": "heißen", "ließ": "lassen", "ließen": "lassen",
+    "saß": "sitzen", "saßen": "sitzen", lag: "liegen", lagen: "liegen",
+    sprach: "sprechen", sprachen: "sprechen", schrieb: "schreiben", schrieben: "schreiben",
+    fuhr: "fahren", fuhren: "fahren", trug: "tragen", trugen: "tragen",
+    zog: "ziehen", zogen: "ziehen", flog: "fliegen", flogen: "fliegen",
+    lief: "laufen", liefen: "laufen", rief: "rufen", riefen: "rufen",
+    half: "helfen", halfen: "helfen", traf: "treffen", trafen: "treffen",
+    trank: "trinken", tranken: "trinken", fiel: "fallen", fielen: "fallen",
+    hielt: "halten", hielten: "halten", verlor: "verlieren", verloren: "verlieren",
+    begann: "beginnen", begannen: "beginnen", gewann: "gewinnen", gewannen: "gewinnen",
+    brachte: "bringen", brachten: "bringen", dachte: "denken", dachten: "denken",
+    wusste: "wissen", wussten: "wissen", kannte: "kennen", kannten: "kennen",
+    nannte: "nennen", nannten: "nennen", bekam: "bekommen", bekamen: "bekommen",
+    erhielt: "erhalten", erschien: "erscheinen", entschied: "entscheiden",
+    verschwand: "verschwinden", geschah: "geschehen", galt: "gelten", galten: "gelten"
+  };
+  // Verbs that select a preposition. Hand-checked pairs: the point of the rule is
+  // that the pair is fixed, so a guessed pair would teach the wrong one.
+  // [preposition, case, needs a reflexive pronoun]. Several of these verbs mean
+  // something else without the pronoun: verlassen is to leave, sich verlassen auf
+  // is to rely on. Verbs that take more than one preposition with different
+  // meanings are left out rather than taught as if the pair were the only one.
+  const VPREP = {
+    warten: ["auf", "accusative", false], erinnern: ["an", "accusative", true],
+    "gewöhnen": ["an", "accusative", true], glauben: ["an", "accusative", false],
+    teilnehmen: ["an", "dative", false], "abhängen": ["von", "dative", false],
+    "träumen": ["von", "dative", false], interessieren: ["für", "accusative", true],
+    "kümmern": ["um", "accusative", true], bewerben: ["um", "accusative", true],
+    "beschweren": ["über", "accusative", true], "ärgern": ["über", "accusative", true],
+    verzichten: ["auf", "accusative", false], hoffen: ["auf", "accusative", false],
+    verlassen: ["auf", "accusative", true], "beschäftigen": ["mit", "dative", true],
+    aufhören: ["mit", "dative", false], warnen: ["vor", "dative", false],
+    "fürchten": ["vor", "dative", true]
+  };
+  // Words that can stand between a determiner and the adjective.
+  const PREFIX = ["ab", "an", "auf", "aus", "bei", "ein", "los", "mit", "nach", "vor", "zu",
+    "zurück", "zusammen", "weiter", "weg", "her", "hin", "um", "über", "durch", "fest", "statt"];
+  const FLAT = ["klasse", "super", "prima", "rosa", "lila", "spitze", "extra", "online", "live"];
+  const GRAD = ["sehr", "ganz", "ziemlich", "besonders", "wirklich", "recht", "etwas", "ein", "viel",
+    "zu", "so", "immer", "noch", "schon", "wieder", "nur", "auch", "echt", "total", "relativ", "eher"];
 
   const PRON = ["ich", "du", "er", "sie", "es", "wir", "ihr", "man"];
   const SUBJ_PRON = ["ich", "du", "er", "sie", "es", "wir", "man"];      // ihr is ambiguous with the possessive
@@ -242,6 +300,117 @@
       add("poss", `${b(ws[i])}: ${POSS[end]}. ${low(stem) === "kein" ? "kein" : "A possessive"} takes the same endings as ein, and the ending follows ${b(ws[i + 1])}.`);
       break;
     }
+    // --- Praeteritum ---------------------------------------------------------
+    // Two sources only. A strong form from the closed list above, or a regular
+    // -te whose stem plus -en is an infinitive the verb cards already taught.
+    // ich arbeite cannot slip through: arbei + en is not a verb.
+    for (let i = 0; i < ws.length; i++) {
+      const w = lw[i];
+      if (isUpper(ws[i])) continue;                 // a capital here is a noun, or the start of the sentence
+      let inf = STRONG[w] || null;
+      if (!inf) {
+        // Try the longest ending first, and both -en and -n, so that regnete finds
+        // regnen and dauerte finds dauern rather than the non-words regneen/daueren.
+        if (!KONJ[w] && !isFin(w) && !isUpper(ws[i + 1] || "")) {   // an adjective before a noun is not a verb
+          for (const suf of ["eten", "test", "ete", "ten", "tet", "te"]) {
+            if (!w.endsWith(suf) || w.length <= suf.length + 1) continue;
+            const stem = w.slice(0, -suf.length);
+            const cand = [stem + "en", stem + "n"].find(isInf);
+            if (cand) { inf = cand; break; }
+          }
+        }
+      }
+      if (!inf) continue;
+      // "Er teilte mit" is mitteilen, not teilen. The prefix is sitting at the end
+      // of its own clause, so look there before naming the infinitive.
+      if (sepPrefix && low(card.w) === sepPrefix + inf) inf = low(card.w);
+      else {
+        const cl = clauses.find(c => c.some(x => low(x) === w));
+        const tail = cl && cl.length > 1 ? low(cl[cl.length - 1]) : "";
+        if (tail && tail !== w && PREFIX.includes(tail)) {
+          // "Die Spenden kamen zusammen" is zusammenkommen, not kommen. If the
+          // compound is not one the cards teach, say nothing: naming the simple
+          // verb would name the wrong one.
+          if (!isInf(tail + inf)) { inf = null; break; }
+          inf = tail + inf;
+        }
+      }
+      if (!inf) break;
+      const kind = MIXED.includes(w) ? "mixed" : (STRONG[w] ? "strong" : "regular");
+      add("praet",
+        kind === "strong"
+          ? `${b(ws[i])} is the Präteritum of ${b(inf)}: a strong verb, so the vowel changes instead of an ending being added.`
+          : kind === "mixed"
+          ? `${b(ws[i])} is the Präteritum of ${b(inf)}: a mixed verb, so the stem changes and it still takes -te.`
+          : `${b(ws[i])} is the Präteritum of ${b(inf)}: the stem plus -te. This is the past tense German writes in; speech prefers the Perfekt.`);
+      break;
+    }
+
+    // --- adjective endings ---------------------------------------------------
+    // Only the frames where the ending is not ambiguous, and nothing is said about
+    // the others. der/die/das plus an adjective in -e can only be a nominative
+    // singular or a feminine or neuter accusative; everywhere else it would be -en.
+    for (let i = 0; i < ws.length - 1; i++) {
+      const det = lw[i];
+      if (!["der", "die", "das", "ein", "eine", "kein", "keine", "mein", "meine", "dein", "deine", "sein", "seine", "ihre", "unsere"].includes(det)) continue;
+      let j = i + 1;
+      while (j < ws.length && GRAD.includes(lw[j])) j++;        // die sehr gute Idee
+      const adj = ws[j], noun = ws[j + 1];
+      if (!adj || !noun || !isUpper(noun) || isUpper(adj)) continue;
+      const em = low(adj).match(/^[a-zäöüß]{3,}(e|er|es|en)$/);
+      if (!em) continue;
+      if (isFin(adj) || isInf(adj) || DET.includes(low(adj)) || PRON.includes(low(adj))) continue;
+      if (DAT_P[low(adj)] || AKK_P[low(adj)] || WECHSEL[low(adj)] || GEN_P[low(adj)]) continue;
+      // klasse, super, prima and the colours rosa and lila never take an ending, so
+      // the letters at the end of them are not one.
+      if (FLAT.includes(low(adj))) continue;
+      const end = em[1];
+      if (["der", "die", "das"].includes(det) && end === "e") {
+        add("adj", `After ${b(det)} the adjective is ${b(adj)}. The ending -e marks a nominative singular, or a feminine or neuter accusative; in every other case after der, die or das it would be -en.`);
+        break;
+      }
+      if (["ein", "kein", "mein", "dein", "sein"].includes(det) && (end === "er" || end === "es")) {
+        add("adj", `${b(det)} carries no ending here, so the adjective shows the gender instead: ${b(adj)}, -er for masculine and -es for neuter.`);
+        break;
+      }
+      if (["eine", "keine", "meine", "deine", "seine", "ihre", "unsere"].includes(det) && end === "e") {
+        add("adj", `After ${b(det)} the adjective takes -e: ${b(adj)}. Feminine singular, nominative or accusative.`);
+        break;
+      }
+    }
+
+    // --- a verb and the preposition it selects -------------------------------
+    // Only a real form of the verb counts. Matching on a truncated stem once read
+    // the numeral acht as a form of achten.
+    const DAT_ONLY = ["dem", "einem", "einer", "meinem", "meiner", "seinem", "seiner",
+      "ihrem", "ihrer", "keinem", "keiner", "diesem", "dieser", "unserem", "unserer"];
+    const AKK_ONLY = ["einen", "meinen", "deinen", "seinen", "ihren", "keinen", "diesen", "unseren"];
+    const REFL = ["mich", "dich", "sich", "uns", "euch", "mir", "dir"];
+    for (const [stem, [prep, cas, needsRefl]] of Object.entries(VPREP)) {
+      const base = stem.replace(/e?n$/, "");
+      const bare = base.replace(/^(ab|an|auf|aus|bei|ein|mit|vor|zu)/, "");
+      const forms = [stem, base + "e", base + "st", base + "est", base + "t", base + "et",
+                     base + "te", base + "ten", base + "tet",
+                     "ge" + base + "t", base + "en", "ge" + bare + "t", bare + "t", bare + "e"];
+      const at = lw.findIndex(x => forms.includes(x));
+      if (at < 0) continue;
+      // the preposition has to sit in the same clause as the verb, or it belongs
+      // to another verb: "Ich denke, wir gehen an den See" is gehen an, not denken an
+      const myClause = clauses.find(c => c.some(x => forms.includes(low(x))));
+      const near = myClause ? myClause.map(low) : lw;
+      if (needsRefl && !near.some(x => REFL.includes(x))) continue;
+      const hit = prep.split(" or ").find(pp => near.includes(pp));
+      if (!hit) continue;
+      // A two-way preposition after the verb may just be a place: "warten auf dem
+      // Bahnsteig" is not warten auf. If the determiner contradicts the case the
+      // pair requires, this is not the pair, so say nothing.
+      const pi = near.indexOf(hit), nx = near[pi + 1] || "";
+      if (cas === "accusative" && DAT_ONLY.includes(nx)) continue;
+      if (cas === "dative" && AKK_ONLY.includes(nx)) continue;
+      add("verb-prep", `${b((needsRefl ? "sich " : "") + stem)} takes ${b(hit)} here, and the pair fixes the case: ${hit} plus the ${cas}.`);
+      break;
+    }
+
     if (lw.includes("nicht")) add("nicht", `${b("nicht")} negates a verb, a phrase or the whole statement. ${b("kein")} is the one for an indefinite or article-less noun: kein Geld.`);
     if (/reflexiv/i.test(ty)) {
       const want = { ich: "mich", du: "dich", wir: "uns", ihr: "euch" }[lw[0]] || "sich";
