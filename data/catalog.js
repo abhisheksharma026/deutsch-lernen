@@ -82,7 +82,7 @@ A1.tracks = [
     ]
   },
   {
-    id: "b1-2", title: "B1.2", words: "about 160 words so far",
+    id: "b1-2", title: "B1.2", words: "about 320 words",
     sub: "The second half of B1: the machines and the science behind them, the law, how Germany talks about its own past, and the reported speech every news bulletin is written in.",
     batches: [
       { id: "b1-2-b1", n: 1, title: "Technology and being online" },
