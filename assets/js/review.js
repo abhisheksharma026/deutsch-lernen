@@ -281,6 +281,7 @@
       const answerBlock = () => `
         <div class="rv-answer">
           <div class="rv-word" lang="de">${art ? `<span class="rv-art c-${art}">${art}</span> ` : ""}${esc(w.w)}${w.pl ? ` <span class="rv-pl">${esc(w.pl)}</span>` : ""}</div>
+          ${(() => { const s = window.A1Say && A1Say.say(w.w); return s ? `<div class="say" title="IPA ${esc(s.ipa)} — German Wiktionary">${s.say}</div>` : ""; })()}
           <p class="rv-mean">${esc(w.m)}</p>
           <div class="rv-ex"><div lang="de">${mark(w.de)}</div><div class="rv-hint">${esc(w.en)}</div></div>
           ${w.f ? `<p class="rv-forms" lang="de">${w.f}</p>` : ""}

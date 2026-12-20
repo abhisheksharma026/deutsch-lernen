@@ -71,6 +71,11 @@ section .sub{color:var(--soft);margin:0 0 16px;font-size:15px}
 .word{font-weight:800;font-size:26px;letter-spacing:-.01em;line-height:1.1}
 .pl{font-size:14px;color:var(--soft)}
 .tag{font-size:13px;color:var(--soft);margin-top:2px}
+/* The respelling under a word. Derived from sourced IPA, see assets/js/say.js. */
+.rv-answer .say{margin:2px 0 10px}
+.saykey{font-size:13px;color:var(--soft);margin:14px 0 0;line-height:1.6}
+.saykey b{color:var(--ink);font-weight:600}
+.say{font-size:12px;letter-spacing:.06em;color:var(--soft);margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:help}
 .mean{margin:10px 0 0}
 .forms{margin:6px 0 0;font-size:14px;color:var(--soft)}
 .forms b{color:var(--ink);font-weight:600}
@@ -138,7 +143,9 @@ footer p{margin:0 0 8px}
 .sheet td.m{width:34%}
 .sheet td.e{width:40%}
 .sheet .w .a{font-style:normal;font-weight:800;margin-right:3px}
-.sheet .w .pl,.sheet .w .ty{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+.sheet .w .pl,.sheet .w .ty,.sheet .w .sy{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+.sheet .w .sy{letter-spacing:.05em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.sheet.no-sy .w .sy{display:none}
 .sheet .m .fm,.sheet .m .tp,.sheet .m .sc{display:block;margin-top:4px;font-size:12.5px;color:var(--soft)}
 .sheet .m .sc{font-style:italic}
 .sheet .e .de{display:block}

@@ -7,6 +7,7 @@ Every word comes with:
 - a simple meaning
 - a short real-life example sentence and its English translation
 - for nouns, a weird little scene that makes der, die or das stick
+- a pronunciation, where a sourced one exists
 
 Each batch ends with a short story that uses every word from that batch.
 
@@ -23,6 +24,29 @@ sentences, and a printable sheet of the whole word list.
 | A2.2 | Complete, 10 batches |
 | B1.1 | Complete, 10 batches |
 | B1.2 | Complete, 10 batches |
+
+## Pronunciation
+
+Under each word is a respelling an English speaker can read straight off:
+syllables joined by hyphens, the stressed one in capitals, `MÖR-fel-den`.
+
+None of it is written by hand. `scripts/pron.js` fetches the IPA for every card
+word from [German Wiktionary](https://de.wiktionary.org) and writes
+`data/pron.js`; `assets/js/say.js` turns that IPA into the respelling with a
+fixed symbol table and a syllable split. So every respelling can be checked
+against the IPA it came from, and hovering a word shows that IPA.
+
+A word with no Wiktionary entry gets **no pronunciation at all** rather than a
+guess: 1692 of the 1863 words have one. The sounds English has no letter for
+keep their German letter, `ü` and `ö`, instead of a false equivalent; `kh` is
+the ch of *Buch*, `ch` the ch of *ich*, `y` the ei of *mein*, `zh` the s of
+*measure*.
+
+To refresh it after adding a batch:
+
+```
+node scripts/pron.js
+```
 
 ## Review mode
 
@@ -74,7 +98,9 @@ assets/js/app.js     index, batch, print and grammar views
 assets/js/review.js  the flashcard session
 assets/js/srs.js     spaced repetition scheduling
 assets/js/grammar.js grammar rules and the notes on each sentence
+assets/js/say.js     IPA to an English-readable respelling
 data/catalog.js      levels and batch titles
+data/pron.js         generated: IPA per word, from German Wiktionary
 data/<batch>.js      words and story for one batch
 ```
 
@@ -83,11 +109,12 @@ data/<batch>.js      words and story for one batch
 1. Create `data/<batch-id>.js` with its words, groups and story.
 2. Add a `<script>` tag for it in `index.html`.
 3. Run `node scripts/validate.js` and fix anything it reports.
-4. Run `node scripts/stamp.js` to refresh the cache-busting stamps.
+4. Run `node scripts/pron.js` to fetch the pronunciation of the new words.
+5. Run `node scripts/stamp.js` to refresh the cache-busting stamps.
 
 The index and the previous / next links pick it up automatically.
-CI runs steps 3 and 4 in `--check` form, so a pull request fails if either
-was skipped.
+CI runs steps 3 and 5 in `--check` form, so a pull request fails if either
+was skipped. Step 4 needs the network, so it is not run in CI.
 
 ## Print the whole word list
 
@@ -117,6 +144,7 @@ under `assets/` or `data/`.
 
 - Article technique: the Superhero Technique by [SmarterGerman](https://smartergerman.com/blog/german-articles/). Every scene, sentence and story in this repo is original.
 - Word scope follows the CEFR levels, checked against the public Goethe-Institut word lists.
+- Pronunciation: IPA from [German Wiktionary](https://de.wiktionary.org), CC BY-SA 4.0.
 
 ## License
 

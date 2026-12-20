@@ -23,6 +23,13 @@ const col = x => x.a && !x.plOnly ? "var(--" + x.a + ")" : "var(--oth)";
 const kind = x => x.a ? "noun" : (x.ty.startsWith("verb") ? "verb" : "other");
 const mark = s => s.replace(/\*(.+?)\*/g, "<mark>$1</mark>");
 const esc = s => String(s).replace(/"/g, "&quot;");
+// The respelling under a word, derived from the sourced IPA in data/pron.js.
+// No sourced IPA means no line at all, never a guess.
+const sayOf = x => (window.A1Say ? A1Say.say(x.w) : null);
+// One line telling the reader how to read the respelling. The sounds English
+// has no letter for keep their German letter rather than a false equivalent.
+const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Taken from <a href="https://de.wiktionary.org">German Wiktionary</a>; hover a word to see its IPA.</p>`;
+const sayLine = x => { const s = sayOf(x); return s ? `<div class="say" title="IPA ${esc(s.ipa)} \u2014 German Wiktionary">${s.say}</div>` : ""; };
 
 // Grammar notes for an example sentence, folded away behind a small (i).
 function gr(x, i) {
@@ -116,6 +123,7 @@ function batch(b) {
   const card = x => `<article class="card${known[x.w] ? " done" : ""}" id="w-${W.indexOf(x)}" data-w="${esc(x.w)}" data-k="${kind(x)}" style="--k:${col(x)}">
     <button class="known" aria-label="Mark ${esc(x.w)} as known" aria-pressed="${!!known[x.w]}">&#10003;</button>
     <div class="top" lang="de">${x.a && !x.plOnly ? `<span class="fig" aria-hidden="true">${FIG[x.a]}</span>` : ""}${x.a ? `<span class="art">${x.a}</span>` : ""}<span class="word">${x.w}</span>${x.pl ? `<span class="pl">pl. ${x.pl}</span>` : ""}</div>
+    ${sayLine(x)}
     <div class="tag">${x.ty}</div>
     <p class="mean q">${x.m}</p>
     ${x.f ? `<p class="forms q" lang="de">${x.f}</p>` : ""}
@@ -147,6 +155,7 @@ function batch(b) {
     <h1>${b.title}</h1>
     <p class="lead">${b.track.title}, batch ${b.n} of ${list.length}. ${B.lead}</p>
     <div class="legend"><span>${FIG.der}<b class="c-der" lang="de">der</b> Superhero</span><span>${FIG.die}<b class="c-die" lang="de">die</b> Queen</span><span>${FIG.das}<b class="c-das" lang="de">das</b> Big Fat Baby</span><span style="color:var(--soft)">Plural: always die*</span>${S ? `<a class="chip" href="#" id="toStory">Jump to the story</a>` : ""}</div>
+    ${sayKey()}
   </div></header>
   <div class="bar"><div class="wrap">
     <button class="chip" data-f="all" aria-pressed="true">All ${W.length}</button>
@@ -288,7 +297,7 @@ function sheet() {
   document.title = "All words | Deutsch lernen";
   const bold = t => t.replace(/\*(.+?)\*/g, "<b>$1</b>");
   const row = x => `<tr>
-    <td class="w" lang="de">${x.a ? `<i class="a c-${x.a}">${x.a}</i> ` : ""}<b>${x.w}</b>${x.pl ? `<span class="pl">${x.pl}</span>` : ""}<span class="ty">${x.ty}</span></td>
+    <td class="w" lang="de">${x.a ? `<i class="a c-${x.a}">${x.a}</i> ` : ""}<b>${x.w}</b>${x.pl ? `<span class="pl">${x.pl}</span>` : ""}<span class="ty">${x.ty}</span>${(() => { const s = sayOf(x); return s ? `<span class="sy">${s.say}</span>` : ""; })()}</td>
     <td class="m">${x.m}${x.f ? `<span class="fm" lang="de">${x.f}</span>` : ""}${x.tip ? `<span class="tp">${x.tip}</span>` : ""}${x.sc ? `<span class="sc">${x.sc}</span>` : ""}</td>
     <td class="e"><span class="de" lang="de">${bold(x.de)}</span><span class="en">${x.en}</span></td>
   </tr>`;
@@ -318,10 +327,12 @@ function sheet() {
     <div class="legend">
       <button class="chip" data-s="ex" aria-pressed="true">Examples</button>
       <button class="chip" data-s="sc" aria-pressed="true">Article scenes</button>
+      <button class="chip" data-s="sy" aria-pressed="true">Pronunciation</button>
       <button class="chip" data-s="fm" aria-pressed="false">Verb forms</button>
       <button class="chip" data-s="tp" aria-pressed="false">Tips</button>
       <button class="chip solid" id="doprint">Print</button>
     </div>
+    ${sayKey()}
   </div></header>
   <div class="sheet no-fm no-tp" id="sh">${byTrack}</div>
   ${foot()}`;
