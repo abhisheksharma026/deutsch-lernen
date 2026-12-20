@@ -30,14 +30,36 @@ function words() {
 }
 
 // Only the German section of the page, so a French or English homograph's
-// pronunciation can never be picked up by mistake.
+// pronunciation can never be picked up by mistake. This fails closed: a page
+// whose language headings we cannot read yields nothing at all, never the whole
+// page, because the whole page may hold another language's transcription.
 function german(text) {
-  const parts = text.split(/\n==\s*[^=\n]+\s*\(\{\{Sprache\|([^}]+)\}\}\)\s*==\n/);
-  if (parts.length < 3) return text;
+  const lines = String(text).split("\n");
+  const heads = [];
+  lines.forEach((line, n) => {
+    // a level-two heading, with or without surrounding space, anywhere in the page
+    if (/^\s*==[^=].*==\s*$/.test(line)) heads.push({ n, deutsch: /\{\{Sprache\|Deutsch\}\}/.test(line) });
+  });
+  if (!heads.length) return "";            // no sections we recognise: take nothing
   let out = "";
-  for (let i = 1; i < parts.length; i += 2) if (parts[i] === "Deutsch") out += parts[i + 1] + "\n";
-  return out;
+  heads.forEach((h, i) => {
+    if (!h.deutsch) return;
+    const end = i + 1 < heads.length ? heads[i + 1].n : lines.length;
+    out += lines.slice(h.n + 1, end).join("\n") + "\n";
+  });
+  return out;                              // empty when the page has no German section
 }
+
+// Two hand-checked exceptions, both about WHICH sourced transcription to take.
+// Neither invents a pronunciation: PICK must match a string the page actually
+// carries, and the fetch fails loudly if it does not.
+//
+// Band: the page carries both der/das Band, the ribbon or volume, and die Band,
+// the musical group. The card teaches the group.
+const PICK = { "Band": "b\u025Bnt" };
+// Wiktionary's own phrase entry transcribes Einheit with a syllabic n, giving it
+// three syllables instead of two. Faithful extraction does not make it right.
+const SKIP = { "Tag der Deutschen Einheit": "source entry mis-transcribes Einheit" };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -53,6 +75,12 @@ async function chunk(titles) {
         if (p.missing || !p.revisions) { got[p.title] = null; continue; }
         const body = german(p.revisions[0].slots.main.content);
         const m = [...body.matchAll(/\{\{Lautschrift\|([^}|]*)\}\}/g)].map(x => x[1]).filter(Boolean);
+        if (SKIP[p.title]) { got[p.title] = null; continue; }
+        if (PICK[p.title]) {
+          if (!m.includes(PICK[p.title])) throw new Error(`${p.title}: PICK ${PICK[p.title]} is no longer on the page`);
+          got[p.title] = PICK[p.title];
+          continue;
+        }
         got[p.title] = m[0] || null;
       }
       return got;

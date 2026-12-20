@@ -28,7 +28,7 @@ const esc = s => String(s).replace(/"/g, "&quot;");
 const sayOf = x => (window.A1Say ? A1Say.say(x.w) : null);
 // One line telling the reader how to read the respelling. The sounds English
 // has no letter for keep their German letter rather than a false equivalent.
-const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Taken from <a href="https://de.wiktionary.org">German Wiktionary</a>; hover a word to see its IPA.</p>`;
+const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure, <b>u</b> the u of put. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Every letter is spoken, including the k of <b lang="de">KNEE</b> for Knie. Length is not marked here: hover a word for its IPA, from <a href="https://de.wiktionary.org">German Wiktionary</a>.</p>`;
 const sayLine = x => { const s = sayOf(x); return s ? `<div class="say" title="IPA ${esc(s.ipa)} \u2014 German Wiktionary">${s.say}</div>` : ""; };
 
 // Grammar notes for an example sentence, folded away behind a small (i).

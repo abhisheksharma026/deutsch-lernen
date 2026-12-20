@@ -1,19 +1,36 @@
 // Turns a German IPA transcription into a respelling an English speaker can read:
-// syllables joined by hyphens, the stressed syllable in capitals. MÖR-fel-den.
+// syllables joined by hyphens, the stressed syllable in capitals. MOR-fel-den.
 //
 // Nothing here is invented word by word. The IPA in data/pron.js comes from
 // German Wiktionary; this file is only a fixed table from IPA symbols to letters
 // plus a syllable split, so every respelling can be checked against its source.
+//
+// It fails closed. A symbol this table does not know, a nasal vowel, or a
+// non-syllabic mark on a sound that is not a listed glide all return null, and
+// the site then shows no pronunciation at all rather than a wrong one.
 (function (root) {
   "use strict";
 
-  // Longest symbols first: multi-character symbols must win.
+  var LONG = "ː";      // length mark
+  var NONSYL = "̯";    // non-syllabic (inverted breve below)
+  var NASAL = "̃";     // nasal tilde
+  var SYL = "̩";       // syllabic mark
+  var PRIMARY = "ˈ", SECONDARY = "ˌ";
+
+  // Diphthongs and the glides. Longest first: multi-character symbols must win.
+  var GLIDE = [                       // non-syllabic: never a syllable of its own
+    ["i̯", "y"], ["j̯", "y"], ["u̯", "w"], ["w̯", "w"],
+    ["ɐ̯", "r"]             // vocalised r
+  ];
+  var DIPH = [
+    ["aɪ̯", "y"], ["aʊ̯", "ow"], ["ɔʏ̯", "oy"],
+    ["ɔɪ̯", "oy"], ["ɛɪ̯", "ay"], ["eɪ̯", "ay"],
+    ["ɔʊ̯", "oh"], ["oʊ̯", "oh"]
+  ];
   var VOWELS = [
-    ["aɪ̯", "y"], ["aʊ̯", "ow"], ["ɔʏ̯", "oy"], ["ɔɪ̯", "oy"],
-    ["aɪ", "y"], ["aʊ", "ow"], ["ɔʏ", "oy"],
-    ["iː", "ee"], ["yː", "ü"], ["eː", "ay"], ["ɛː", "eh"],
-    ["øː", "ö"], ["aː", "ah"], ["oː", "oh"], ["uː", "oo"],
-    ["ɔ̃ː", "ong"], ["ɔ̃", "ong"], ["œː", "ö"], ["ɛ̃ː", "ang"], ["ɑ̃ː", "ahng"], ["õː", "ohng"],
+    ["i" + LONG, "ee"], ["y" + LONG, "ü"], ["e" + LONG, "ay"], ["ɛ" + LONG, "eh"],
+    ["ø" + LONG, "ö"], ["a" + LONG, "ah"], ["o" + LONG, "oh"], ["u" + LONG, "oo"],
+    ["œ" + LONG, "ö"], ["ɪ" + LONG, "ee"], ["ʊ" + LONG, "oo"],
     ["ɪ", "i"], ["ʏ", "ü"], ["ɛ", "e"], ["œ", "ö"],
     ["ɔ", "o"], ["ʊ", "u"], ["ə", "e"], ["ɐ", "er"],
     ["a", "a"], ["e", "e"], ["i", "i"], ["o", "o"], ["u", "u"],
@@ -21,48 +38,78 @@
   ];
   var CONS = [
     ["t͡ʃ", "tsh"], ["d͡ʒ", "dj"], ["t͡s", "ts"], ["p͡f", "pf"],
-    ["tʃ", "tsh"], ["dʒ", "dj"], ["ts", "ts"], ["pf", "pf"],
-    ["ʃ", "sh"], ["ʒ", "zh"], ["ç", "ch"], ["x", "kh"],
-    ["ʁ", "r"], ["r", "r"], ["z", "z"], ["s", "s"], ["v", "v"], ["f", "f"],
-    ["j", "y"], ["h", "h"], ["p", "p"], ["b", "b"], ["t", "t"], ["d", "d"],
-    ["k", "k"], ["ɡ", "g"], ["g", "g"], ["m", "m"], ["n", "n"], ["l", "l"], ["w", "w"]
+    ["tʃ", "tsh"], ["dʒ", "dj"], ["ʃ", "sh"], ["ʒ", "zh"],
+    ["ç", "ch"], ["x", "kh"], ["ʁ", "r"], ["r", "r"], ["ŋ", "ng"],
+    ["z", "z"], ["s", "s"], ["v", "v"], ["f", "f"], ["j", "y"], ["h", "h"],
+    ["p", "p"], ["b", "b"], ["t", "t"], ["d", "d"], ["k", "k"],
+    ["ɡ", "g"], ["g", "g"], ["m", "m"], ["n", "n"], ["l", "l"], ["w", "w"]
   ];
   // A syllabic consonant is a syllable of its own.
-  var SYLLABIC = [["n̩", "en"], ["l̩", "el"], ["m̩", "em"], ["ʁ̩", "er"],
-    ["ŋ̩", "en"], ["ŋ̍", "en"]];
-  // These never start a syllable: they always close the one before.
-  var CODA = [["ɐ̯", "r"], ["ŋ", "ng"]];
-  // Two-sound clusters that may begin a German syllable, in respelled letters.
-  var ONSETS = {
-    br: 1, bl: 1, dr: 1, tr: 1, kr: 1, kl: 1, gr: 1, gl: 1, pr: 1, pl: 1,
-    fr: 1, fl: 1, shr: 1, shl: 1, shm: 1, shn: 1, shp: 1, sht: 1, shv: 1,
-    kn: 1, kv: 1, ps: 1, sk: 1, sp: 1, st: 1, sl: 1, sm: 1, sn: 1,
-    vr: 1, gn: 1, ts: 1, pf: 1, tsh: 1, dj: 1
-  };
-  var DROP = "ʔ.‿ ͡ʰ̯̥̞̆ː()̩̃̍";
+  var SYLLABIC = [
+    ["n" + SYL, "en"], ["l" + SYL, "el"], ["m" + SYL, "em"], ["ʁ" + SYL, "er"],
+    ["ŋ" + SYL, "en"], ["n̍", "en"], ["l̍", "el"], ["ŋ̍", "en"]
+  ];
+  // ng never starts a syllable in German: it always closes the one before.
+  var NEVER_ONSET = { "ŋ": 1 };
+
+  // Clusters that may begin a German syllable, written as IPA, longest first.
+  // Keyed on the sounds themselves, never on the respelled letters, so that a
+  // /ts/ followed by /h/ in Wirtshaus cannot be mistaken for /tʃ/.
+  var ONSET = {};
+  ("pl pʁ bl bʁ tʁ dʁ kl kʁ ɡl ɡʁ fl fʁ " +
+   "ʃl ʃm ʃn ʃʁ ʃv ʃp ʃt kn kv ps pj bj vj mj " +
+   "sk sp st sl sm sn vʁ ɡn t͡sv kw tv " +
+   "ʃpʁ ʃtʁ ʃpl ʃpʁ").split(" ").forEach(function (c) { ONSET[c] = 1; });
 
   function match(table, s, i) {
-    for (var k = 0; k < table.length; k++) {
-      if (s.lastIndexOf(table[k][0], i) === i) return table[k];
-    }
+    for (var k = 0; k < table.length; k++) if (s.lastIndexOf(table[k][0], i) === i) return table[k];
     return null;
   }
 
-  // -> [kind, letters, stress] per sound, or null if a symbol is unknown.
+  // -> array of [kind, ipa, letters, stress, hardBreak] or null.
+  // kind: "V" nucleus, "C" consonant that may move, "K" coda that may not.
   function tokens(ipa) {
-    var out = [], stress = 0, i = 0, hit;
+    var out = [], stress = 0, brk = false, i = 0, hit, c;
+    function push(kind, sym, letters) {
+      out.push([kind, sym, letters, kind === "V" ? stress : 0, brk]);
+      if (kind === "V") stress = 0;
+      brk = false;
+    }
     while (i < ipa.length) {
-      var c = ipa.charAt(i);
-      if (c === "ˈ") { stress = 2; i++; continue; }
-      if (c === "ˌ") { stress = 1; i++; continue; }
-      if (DROP.indexOf(c) >= 0) { i++; continue; }
-      if ((hit = match(SYLLABIC, ipa, i))) { out.push(["V", hit[1], stress]); stress = 0; i += hit[0].length; continue; }
-      if ((hit = match(CODA, ipa, i))) { out.push(["K", hit[1], 0]); i += hit[0].length; continue; }
-      if ((hit = match(VOWELS, ipa, i))) { out.push(["V", hit[1], stress]); stress = 0; i += hit[0].length; continue; }
-      if ((hit = match(CONS, ipa, i))) { out.push(["C", hit[1], stress]); i += hit[0].length; continue; }
+      c = ipa.charAt(i);
+      // A stress mark or a word gap always starts a new syllable.
+      if (c === PRIMARY) { stress = 2; brk = true; i++; continue; }
+      if (c === SECONDARY) { stress = 1; brk = true; i++; continue; }
+      if (c === " " || c === "." || c === "‿" || c === "-") { brk = true; i++; continue; }
+      // a glottal stop marks a word or compound seam: keep it as a boundary
+      if (c === "ʔ") { brk = true; i++; continue; }
+      if (c === "͡" || c === "ʰ" ||
+          c === "̥" || c === "̞" || c === "̆" || c === "(" || c === ")") { i++; continue; }
+      if (c === NASAL) return null;                   // a nasal vowel: say nothing
+      if ((hit = match(SYLLABIC, ipa, i))) { push("V", hit[0], hit[1]); i += hit[0].length; continue; }
+      if ((hit = match(DIPH, ipa, i))) { push("V", hit[0], hit[1]); i += hit[0].length; continue; }
+      if ((hit = match(GLIDE, ipa, i))) { push("K", hit[0], hit[1]); i += hit[0].length; continue; }
+      if ((hit = match(VOWELS, ipa, i))) {
+        // a non-syllabic mark on a vowel this table does not pair up is a sound
+        // we cannot place, so refuse the whole word
+        if (ipa.charAt(i + hit[0].length) === NONSYL) return null;
+        if (ipa.charAt(i + hit[0].length) === NASAL) return null;
+        push("V", hit[0], hit[1]); i += hit[0].length; continue;
+      }
+      if ((hit = match(CONS, ipa, i))) {
+        push(NEVER_ONSET[hit[0]] ? "K" : "C", hit[0], hit[1]);
+        i += hit[0].length; continue;
+      }
       return null; // an unknown symbol: say nothing rather than guess
     }
     return out;
+  }
+
+  function legalOnset(t, from, to) {           // t[from..to-1] as one onset
+    if (to - from <= 1) return true;
+    var s = "";
+    for (var i = from; i < to; i++) s += t[i][1];
+    return !!ONSET[s];
   }
 
   function respell(ipa) {
@@ -75,14 +122,20 @@
 
     var cuts = [];
     for (i = 0; i + 1 < nuclei.length; i++) {
-      var a = nuclei[i], b = nuclei[i + 1], between = [];
-      for (var j = a + 1; j < b; j++) if (t[j][0] === "C") between.push(j);
-      if (!between.length) { cuts.push(b); continue; }
-      // the next syllable takes the longest legal onset, at most two sounds
-      var cut = between[between.length - 1];
-      if (between.length >= 2 && between[between.length - 2] === cut - 1) {
-        var two = t[cut - 1][1] + t[cut][1];
-        if (ONSETS[two]) cut = cut - 1;
+      var a = nuclei[i], b = nuclei[i + 1], movable = [], j;
+      for (j = a + 1; j < b; j++) if (t[j][0] === "C") movable.push(j);
+
+      // A stress mark or a word gap between the two is a hard boundary.
+      var hard = -1;
+      for (j = a + 1; j <= b; j++) if (t[j][4]) { hard = j; break; }
+      if (hard >= 0) { cuts.push(hard); continue; }
+
+      if (!movable.length) { cuts.push(b); continue; }
+      // maximal onset: the next syllable takes the longest legal cluster
+      var cut = movable[movable.length - 1];
+      for (var take = Math.min(3, movable.length); take >= 2; take--) {
+        var first = movable[movable.length - take];
+        if (first === cut - take + 1 && legalOnset(t, first, cut + 1)) { cut = first; break; }
       }
       cuts.push(cut);
     }
@@ -90,7 +143,7 @@
     var bounds = cuts.concat([t.length]), parts = [], stressed = 0, start = 0;
     for (i = 0; i < bounds.length; i++) {
       var chunk = t.slice(start, bounds[i]), text = "", marked = false;
-      for (var k = 0; k < chunk.length; k++) { text += chunk[k][1]; if (chunk[k][2] === 2) marked = true; }
+      for (var k = 0; k < chunk.length; k++) { text += chunk[k][2]; if (chunk[k][3] === 2) marked = true; }
       if (marked) stressed = i;
       parts.push(text);
       start = bounds[i];

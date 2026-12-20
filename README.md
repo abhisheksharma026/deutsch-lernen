@@ -36,11 +36,23 @@ word from [German Wiktionary](https://de.wiktionary.org) and writes
 fixed symbol table and a syllable split. So every respelling can be checked
 against the IPA it came from, and hovering a word shows that IPA.
 
-A word with no Wiktionary entry gets **no pronunciation at all** rather than a
-guess: 1692 of the 1863 words have one. The sounds English has no letter for
-keep their German letter, `ü` and `ö`, instead of a false equivalent; `kh` is
-the ch of *Buch*, `ch` the ch of *ich*, `y` the ei of *mein*, `zh` the s of
-*measure*.
+Both halves fail closed. The fetch takes IPA only from the German section of a
+page and takes nothing at all from a page whose sections it cannot read, so a
+French or English homograph can never leak in. The respeller returns nothing
+for a symbol its table does not know, and for a nasal vowel, because turning
+one into vowel-plus-`ng` would add a consonant the source does not have.
+
+So a word can end up with **no pronunciation at all**, and that is the intended
+outcome rather than a guess: 1704 of the 1863 words have one. The sounds
+English has no letter for keep their German letter, `ü` and `ö`, instead of a
+false equivalent; `kh` is the ch of *Buch*, `ch` the ch of *ich*, `y` the ei of
+*mein*, `zh` the s of *measure*, `u` the u of *put*. Length is not marked in the
+respelling; the IPA behind it is.
+
+Two words are hand-checked exceptions in `scripts/pron.js`, both about *which*
+sourced transcription to take rather than what it should be: `Band`, where the
+page carries both the ribbon and the musical group, and `Tag der Deutschen
+Einheit`, whose phrase entry mis-transcribes *Einheit* and is therefore skipped.
 
 To refresh it after adding a batch:
 
