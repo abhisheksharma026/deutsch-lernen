@@ -3,7 +3,7 @@
 A1.batches["a1-1-b3"] = {
   lead: "31 words to understand prices, give your phone number and pay at the till. Builds on Batch 2: the ages and Jahre from your family sentences now get real numbers.",
   groups: [
-    { id: "n0", t: "Zero to twelve", s: "Learn these by heart. Every bigger number is built from them. Sound hints are rough English look-alikes." },
+    { id: "n0", t: "Zero to twelve", s: "Learn these by heart. Every bigger number is built from them. The pronunciation under each one comes from German Wiktionary." },
     { id: "nbig", t: "Building big numbers", s: "Four patterns take you from 13 to 9,999. The back-to-front one is the only real trick." },
     { id: "money", t: "Money things", s: "The nouns you see on every receipt, card machine and waiting-room screen." },
     { id: "verb", t: "Three verbs for paying", s: "All regular. Same endings as wohnen and kennen." },

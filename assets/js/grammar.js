@@ -83,9 +83,25 @@
 
   // Strong and irregular Praeteritum forms. A closed, hand-checked list: these
   // cannot be derived, and guessing at a vowel change would invent verbs.
-  const MIXED = ("hatte hattest hatten hattet konnte konnten konntest musste mussten musstest " +
-    "wollte wollten wolltest sollte sollten solltest durfte durften mochte mochten " +
-    "brachte brachten dachte dachten wusste wussten kannte kannten nannte nannten").split(" ");
+  // Genuinely mixed: the stem changes and the -te ending is still added.
+  const MIXED = "brachte brachten dachte dachten wusste wussten kannte kannten nannte nannten".split(" ");
+  // The modals form the Präteritum by dropping the umlaut and adding -te, which
+  // is its own rule and not the mixed one: wollen and sollen keep their stem
+  // untouched, so "the stem changes" would be wrong for them.
+  const MODAL_PRAET = {
+    konnte: "können", konnten: "können", konntest: "können", konntet: "können",
+    musste: "müssen", mussten: "müssen", musstest: "müssen", musstet: "müssen",
+    durfte: "dürfen", durften: "dürfen", durftest: "dürfen", durftet: "dürfen",
+    mochte: "mögen", mochten: "mögen", mochtest: "mögen", mochtet: "mögen",
+    wollte: "wollen", wollten: "wollen", wolltest: "wollen", wolltet: "wollen",
+    sollte: "sollen", sollten: "sollen", solltest: "sollen", solltet: "sollen"
+  };
+  const UMLAUT = { "können": 1, "müssen": 1, "dürfen": 1 };
+  // sollte and wollte are also the Konjunktiv II -- "Warum sollte er lügen?" is
+  // not a past tense -- and nothing in a single sentence tells the two apart, so
+  // they get no tense note at all.
+  const AMBIG = { sollte: 1, sollten: 1, solltest: 1, solltet: 1, wollte: 0 };
+  const HATTE = { hatte: 1, hattest: 1, hatten: 1, hattet: 1 };
   const STRONG = {
     war: "sein", warst: "sein", waren: "sein", wart: "sein",
     hatte: "haben", hattest: "haben", hatten: "haben", hattet: "haben",
@@ -336,13 +352,29 @@
         }
       }
       if (!inf) break;
-      const kind = MIXED.includes(w) ? "mixed" : (STRONG[w] ? "strong" : "regular");
-      add("praet",
-        kind === "strong"
-          ? `${b(ws[i])} is the Präteritum of ${b(inf)}: a strong verb, so the vowel changes instead of an ending being added.`
-          : kind === "mixed"
-          ? `${b(ws[i])} is the Präteritum of ${b(inf)}: a mixed verb, so the stem changes and it still takes -te.`
-          : `${b(ws[i])} is the Präteritum of ${b(inf)}: the stem plus -te. This is the past tense German writes in; speech prefers the Perfekt.`);
+      if (AMBIG[w]) break;                  // sollte is as likely to be the Konjunktiv II
+      let note;
+      if (MODAL_PRAET[w]) {
+        // mögen is the one modal whose consonant changes as well: mochte, not mogte.
+        note = inf === "mögen"
+          ? `${b(ws[i])} is the Präteritum of ${b(inf)}: a modal, and the only one whose consonant changes too — mögen becomes mochte, not mogte. Modals stay in the Präteritum even in speech.`
+          : UMLAUT[inf]
+          ? `${b(ws[i])} is the Präteritum of ${b(inf)}: a modal, so it drops the umlaut and adds -te. Modals stay in the Präteritum even in speech.`
+          : `${b(ws[i])} is the Präteritum of ${b(inf)}: a modal, so it simply adds -te to the stem. Modals stay in the Präteritum even in speech.`;
+      } else if (HATTE[w]) {
+        note = `${b(ws[i])} is the Präteritum of ${b(inf)}: irregular, and like sein and the modals it stays in the Präteritum even in speech.`;
+      } else if (MIXED.includes(w)) {
+        note = `${b(ws[i])} is the Präteritum of ${b(inf)}: a mixed verb, so the stem changes and it still takes -te.`;
+      } else if (STRONG[w]) {
+        note = `${b(ws[i])} is the Präteritum of ${b(inf)}: a strong verb, so the vowel changes rather than a -te being added. The person endings still follow, which is the -en on wir and sie.`;
+      } else {
+        // regnen gives regnete, not regnte: a stem ending in a consonant plus
+        // -t, -d, -gn or -tm takes an -e before the ending.
+        note = /ete(?:n|t|st)?$/.test(w)
+          ? `${b(ws[i])} is the Präteritum of ${b(inf)}: the stem plus -ete. The extra e goes in because the stem ends in -t, -d or a consonant plus -n, where -te alone would be unsayable. This is the past tense German writes in; speech prefers the Perfekt.`
+          : `${b(ws[i])} is the Präteritum of ${b(inf)}: the stem plus -te. This is the past tense German writes in; speech prefers the Perfekt.`;
+      }
+      add("praet", note);
       break;
     }
 

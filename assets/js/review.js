@@ -90,7 +90,7 @@
     </div></header>
     <section class="band"><div class="wrap">
       <h2>Which levels</h2>
-      <p class="sub">Everything you tick goes into the pool. Words you have never seen are added only when there is room left in the session.</p>
+      <p class="sub">Everything you tick goes into the pool. Words you have never seen are added only when there is room left in the session, and words on the official Goethe exam list come first.</p>
       <div class="rv-opts" id="lv">${A1.tracks.filter(t => A1.tracks.some(x => x === t) && t.batches.some(b => A1.batches[b.id])).map(t =>
         `<button class="chip" data-lv="${t.id}" aria-pressed="${levels.includes(t.id)}">${t.title}</button>`).join("")}</div>
       <h2 style="margin-top:22px">How long</h2>
@@ -115,8 +115,22 @@
       cur.size = +b.dataset.sz; redraw();
     };
     $("#go").onclick = () => {
-      const queue = shuffle(due).slice(0, cur.size);
-      for (const x of shuffle(fresh)) { if (queue.length >= cur.size) break; queue.push(x); }
+      // A session holds 10 to 40 cards and the pool is far larger, so the order
+      // decides what you actually revise. Words on the published Goethe B1 list
+      // go first. But a strict preference would starve the rest: a card not on
+      // the list, overdue by a month, would never come up while listed cards keep
+      // falling due. So a quarter of the session is reserved for the rest of the
+      // pool, oldest debt first, and the preference applies to what is left.
+      const onList = x => !!(window.A1Goethe_ && A1Goethe_.has(x.w));
+      const overdue = x => now - ((st[x.w.w] && st[x.w.w].due) || now);
+      const examFirst = arr => shuffle(arr.filter(onList)).concat(shuffle(arr.filter(x => !onList(x))));
+
+      const queue = [];
+      const reserved = Math.max(1, Math.round(cur.size * 0.25));
+      const others = due.filter(x => !onList(x)).sort((a, b) => overdue(b) - overdue(a));
+      for (const x of others.slice(0, reserved)) queue.push(x);
+      for (const x of examFirst(due)) { if (queue.length >= cur.size) break; if (!queue.includes(x)) queue.push(x); }
+      for (const x of examFirst(fresh)) { if (queue.length >= cur.size) break; queue.push(x); }
       if (!queue.length) { $("#note").textContent = "Nothing is due in those levels. Come back tomorrow, or tick another level."; return; }
       run(shuffle(queue));
     };
@@ -282,6 +296,7 @@
         <div class="rv-answer">
           <div class="rv-word" lang="de">${art ? `<span class="rv-art c-${art}">${art}</span> ` : ""}${esc(w.w)}${w.pl ? ` <span class="rv-pl">${esc(w.pl)}</span>` : ""}</div>
           ${(() => { const s = window.A1Say && A1Say.say(w.w); return s ? `<div class="say" title="IPA ${esc(s.ipa)} — German Wiktionary">${s.say}</div>` : ""; })()}
+          ${window.A1Goethe_ && A1Goethe_.has(w) ? `<p class="rv-exam">On the published Goethe B1 word list</p>` : ""}
           <p class="rv-mean">${esc(w.m)}</p>
           <div class="rv-ex"><div lang="de">${mark(w.de)}</div><div class="rv-hint">${esc(w.en)}</div></div>
           ${w.f ? `<p class="rv-forms" lang="de">${w.f}</p>` : ""}
