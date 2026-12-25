@@ -28,8 +28,11 @@ const esc = s => String(s).replace(/"/g, "&quot;");
 const sayOf = x => (window.A1Say ? A1Say.say(x.w) : null);
 // One line telling the reader how to read the respelling. The sounds English
 // has no letter for keep their German letter rather than a false equivalent.
-const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure, <b>u</b> the u of put. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Every letter is spoken, including the k of <b lang="de">KNEE</b> for Knie. Length is not marked here: hover a word for its IPA, adapted from <a href="https://de.wiktionary.org">German Wiktionary</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>.</p>`;
-const sayLine = x => { const s = sayOf(x); return s ? `<div class="say" title="IPA ${esc(s.ipa)} \u2014 German Wiktionary">${s.say}</div>` : ""; };
+const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure, <b>u</b> the u of put. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Every letter is spoken, including the k of <b lang="de">KNEE</b> for Knie. Length is not marked here: hover a word for its IPA, adapted from <a href="https://de.wiktionary.org">German Wiktionary</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, and each respelling links to the article it came from.</p>`;
+// CC BY-SA attribution is per article, not per project: each respelling links to
+// the Wiktionary page its IPA was taken from, which is the word's own page.
+const wikt = w => `https://de.wiktionary.org/wiki/${encodeURIComponent(String(w).replace(/\s+/g, "_"))}`;
+const sayLine = x => { const s = sayOf(x); return s ? `<div class="say"><a href="${wikt(x.w)}" title="IPA ${esc(s.ipa)} \u2014 from German Wiktionary, CC BY-SA 4.0" rel="license noopener" target="_blank">${s.say}</a></div>` : ""; };
 
 // Grammar notes for an example sentence, folded away behind a small (i).
 function gr(x, i) {
@@ -297,7 +300,7 @@ function sheet() {
   document.title = "All words | Deutsch lernen";
   const bold = t => t.replace(/\*(.+?)\*/g, "<b>$1</b>");
   const row = x => `<tr>
-    <td class="w" lang="de">${x.a ? `<i class="a c-${x.a}">${x.a}</i> ` : ""}<b>${x.w}</b>${x.pl ? `<span class="pl">${x.pl}</span>` : ""}<span class="ty">${x.ty}</span>${(() => { const s = sayOf(x); return s ? `<span class="sy">${s.say}</span>` : ""; })()}</td>
+    <td class="w" lang="de">${x.a ? `<i class="a c-${x.a}">${x.a}</i> ` : ""}<b>${x.w}</b>${x.pl ? `<span class="pl">${x.pl}</span>` : ""}<span class="ty">${x.ty}</span>${(() => { const s = sayOf(x); return s ? `<span class="sy"><a href="${wikt(x.w)}" title="IPA ${esc(s.ipa)}" rel="license noopener" target="_blank">${s.say}</a></span>` : ""; })()}</td>
     <td class="m">${x.m}${x.f ? `<span class="fm" lang="de">${x.f}</span>` : ""}${x.tip ? `<span class="tp">${x.tip}</span>` : ""}${x.sc ? `<span class="sc">${x.sc}</span>` : ""}</td>
     <td class="e"><span class="de" lang="de">${bold(x.de)}</span><span class="en">${x.en}</span></td>
   </tr>`;
@@ -334,7 +337,9 @@ function sheet() {
     </div>
     ${sayKey()}
   </div></header>
-  <div class="sheet no-fm no-tp" id="sh">${byTrack}</div>
+  <div class="sheet no-fm no-tp" id="sh">${byTrack}
+    <p class="sh-credit">Pronunciation respellings are derived from IPA taken from German Wiktionary (de.wiktionary.org), article by article, and modified. Used and shared under the Creative Commons Attribution-ShareAlike 4.0 licence: creativecommons.org/licenses/by-sa/4.0/</p>
+  </div>
   ${foot()}`;
   window.scrollTo(0, 0);
   const sh = $("#sh");
