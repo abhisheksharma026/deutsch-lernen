@@ -73,15 +73,6 @@ section .sub{color:var(--soft);margin:0 0 16px;font-size:15px}
 .tag{font-size:13px;color:var(--soft);margin-top:2px}
 /* The respelling under a word. Derived from sourced IPA, see assets/js/say.js. */
 .rv-answer .say{margin:2px 0 10px}
-/* A word on the published Goethe exam list. Marked rather than coloured: the card
-   colour already carries the article, and that reading must stay unambiguous. */
-.exam{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;
-  font-size:11px;font-weight:600;letter-spacing:.04em;vertical-align:1px;
-  color:var(--ink);background:color-mix(in srgb, var(--k) 22%, transparent);
-  border:1px solid color-mix(in srgb, var(--k) 45%, transparent)}
-.card.onlist{box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--k) 20%, transparent)}
-.sheet .w .exam{margin:3px 0 0;display:inline-block}
-.rv-exam{margin:2px 0 8px;font-size:12px;color:var(--soft);letter-spacing:.02em}
 .saykey{font-size:13px;color:var(--soft);margin:14px 0 0;line-height:1.6}
 .saykey b{color:var(--ink);font-weight:600}
 .say{font-size:12px;letter-spacing:.06em;color:var(--soft);margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:help}
@@ -161,6 +152,12 @@ footer p{margin:0 0 8px}
 .sheet .e .en{display:block;color:var(--soft)}
 .sheet.no-ex td.e{display:none}
 .sheet.no-sc .sc{display:none}
+/* The source notice on the printable sheet. It sits inside .sheet rather than in
+   the header or the footer, because print hides both and the sheet carries the
+   respellings, so the attribution has to travel with them onto the paper. */
+.sh-credit{margin:26px 0 0;padding-top:10px;border-top:1px solid var(--line);
+  font-size:11px;line-height:1.6;color:var(--soft)}
+.sheet.no-sy .sh-credit{display:none}
 .sheet.no-fm .fm{display:none}
 .sheet.no-tp .tp{display:none}
 @media(max-width:700px){.sheet td{display:block;border-top:none;padding:2px 0}.sheet tr{display:block;border-top:1px solid var(--line);padding:8px 0}.sheet td.w,.sheet td.m,.sheet td.e{width:auto}}
@@ -173,6 +170,8 @@ footer p{margin:0 0 8px}
   .sheet td{border-top:1px solid #bbb}
   .sheet tr.gh th{color:#333}
   .sheet .w .pl,.sheet .w .ty,.sheet .m .fm,.sheet .m .tp,.sheet .m .sc,.sheet .e .en{color:#444}
+  .sheet a{color:#000;text-decoration:none}
+  .sh-credit{color:#333;border-top-color:#bbb;break-inside:avoid}
   .sh-batch{break-before:page}
   .sh-track:first-child>.sh-batch:first-of-type{break-before:avoid}
   .sh-track>h1{border-bottom-color:#000}

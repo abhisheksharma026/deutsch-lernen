@@ -26,15 +26,13 @@ const esc = s => String(s).replace(/"/g, "&quot;");
 // The respelling under a word, derived from the sourced IPA in data/pron.js.
 // No sourced IPA means no line at all, never a guess.
 const sayOf = x => (window.A1Say ? A1Say.say(x.w) : null);
-// Marked when the published Goethe B1 word list holds this word. That is not the
-// same as examinable: the list leaves some derivable words off, and exam texts
-// use words that are not on it. It is the best published signal there is.
-const examOf = x => !!(window.A1Goethe_ && A1Goethe_.has(x));
-const examTag = x => examOf(x) ? `<span class="exam" title="On the published Goethe B1 word list">B1 list</span>` : "";
 // One line telling the reader how to read the respelling. The sounds English
 // has no letter for keep their German letter rather than a false equivalent.
-const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure, <b>u</b> the u of put. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Every letter is spoken, including the k of <b lang="de">KNEE</b> for Knie. Length is not marked here: hover a word for its IPA, from <a href="https://de.wiktionary.org">German Wiktionary</a>.</p>`;
-const sayLine = x => { const s = sayOf(x); return s ? `<div class="say" title="IPA ${esc(s.ipa)} \u2014 German Wiktionary">${s.say}</div>` : ""; };
+const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure, <b>u</b> the u of put. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Every letter is spoken, including the k of <b lang="de">KNEE</b> for Knie. Length is not marked here: hover a word for its IPA, adapted from <a href="https://de.wiktionary.org">German Wiktionary</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, and each respelling links to the article it came from.</p>`;
+// CC BY-SA attribution is per article, not per project: each respelling links to
+// the Wiktionary page its IPA was taken from, which is the word's own page.
+const wikt = w => `https://de.wiktionary.org/wiki/${encodeURIComponent(String(w).replace(/\s+/g, "_"))}`;
+const sayLine = x => { const s = sayOf(x); return s ? `<div class="say"><a href="${wikt(x.w)}" title="IPA ${esc(s.ipa)} \u2014 from German Wiktionary, CC BY-SA 4.0" rel="license noopener" target="_blank">${s.say}</a></div>` : ""; };
 
 // Grammar notes for an example sentence, folded away behind a small (i).
 function gr(x, i) {
@@ -125,11 +123,11 @@ function batch(b) {
   let known = load(b.id), filt = "all";
   document.title = `${b.track.title} Batch ${b.n} | Deutsch lernen`;
 
-  const card = x => `<article class="card${known[x.w] ? " done" : ""}${examOf(x) ? " onlist" : ""}" id="w-${W.indexOf(x)}" data-w="${esc(x.w)}" data-k="${kind(x)}" data-exam="${examOf(x) ? 1 : ""}" style="--k:${col(x)}">
+  const card = x => `<article class="card${known[x.w] ? " done" : ""}" id="w-${W.indexOf(x)}" data-w="${esc(x.w)}" data-k="${kind(x)}" style="--k:${col(x)}">
     <button class="known" aria-label="Mark ${esc(x.w)} as known" aria-pressed="${!!known[x.w]}">&#10003;</button>
     <div class="top" lang="de">${x.a && !x.plOnly ? `<span class="fig" aria-hidden="true">${FIG[x.a]}</span>` : ""}${x.a ? `<span class="art">${x.a}</span>` : ""}<span class="word">${x.w}</span>${x.pl ? `<span class="pl">pl. ${x.pl}</span>` : ""}</div>
     ${sayLine(x)}
-    <div class="tag">${x.ty}${examTag(x)}</div>
+    <div class="tag">${x.ty}</div>
     <p class="mean q">${x.m}</p>
     ${x.f ? `<p class="forms q" lang="de">${x.f}</p>` : ""}
     <div class="ex">${gr(x, W.indexOf(x))}<div class="de" lang="de">${mark(x.de)}</div><div class="en q">${x.en}</div></div>
@@ -166,7 +164,6 @@ function batch(b) {
     <button class="chip" data-f="all" aria-pressed="true">All ${W.length}</button>
     <button class="chip" data-f="noun" aria-pressed="false">Nouns</button>
     <button class="chip" data-f="verb" aria-pressed="false">Verbs</button>
-    <button class="chip" data-f="exam" aria-pressed="false">On the B1 list ${W.filter(x => examOf(x)).length}</button>
     <button class="chip" data-f="left" aria-pressed="false">Not known yet</button>
     <button class="chip" id="test" aria-pressed="false">Test me</button>
     <button class="chip warn" id="reset">Reset ticks</button>
@@ -184,7 +181,7 @@ function batch(b) {
   const main = $("#main");
   const prog = () => { const n = W.filter(x => known[x.w]).length; $("#pc").textContent = `${n} / ${W.length} known`; $("#pm").style.width = (n / W.length * 100) + "%"; };
   const apply = () => {
-    main.querySelectorAll(".card").forEach(c => { const k = c.dataset.k; c.style.display = (filt === "all" || filt === k || (filt === "left" && !known[c.dataset.w]) || (filt === "exam" && c.dataset.exam)) ? "" : "none"; });
+    main.querySelectorAll(".card").forEach(c => { const k = c.dataset.k; c.style.display = (filt === "all" || filt === k || (filt === "left" && !known[c.dataset.w])) ? "" : "none"; });
     main.querySelectorAll("section").forEach(s => { s.style.display = [...s.querySelectorAll(".card")].some(c => c.style.display !== "none") ? "" : "none"; });
   };
   document.querySelectorAll("[data-f]").forEach(btn => btn.onclick = () => { filt = btn.dataset.f; document.querySelectorAll("[data-f]").forEach(o => o.setAttribute("aria-pressed", o === btn)); apply(); });
@@ -303,7 +300,7 @@ function sheet() {
   document.title = "All words | Deutsch lernen";
   const bold = t => t.replace(/\*(.+?)\*/g, "<b>$1</b>");
   const row = x => `<tr>
-    <td class="w" lang="de">${x.a ? `<i class="a c-${x.a}">${x.a}</i> ` : ""}<b>${x.w}</b>${x.pl ? `<span class="pl">${x.pl}</span>` : ""}<span class="ty">${x.ty}</span>${examTag(x)}${(() => { const s = sayOf(x); return s ? `<span class="sy">${s.say}</span>` : ""; })()}</td>
+    <td class="w" lang="de">${x.a ? `<i class="a c-${x.a}">${x.a}</i> ` : ""}<b>${x.w}</b>${x.pl ? `<span class="pl">${x.pl}</span>` : ""}<span class="ty">${x.ty}</span>${(() => { const s = sayOf(x); return s ? `<span class="sy"><a href="${wikt(x.w)}" title="IPA ${esc(s.ipa)}" rel="license noopener" target="_blank">${s.say}</a></span>` : ""; })()}</td>
     <td class="m">${x.m}${x.f ? `<span class="fm" lang="de">${x.f}</span>` : ""}${x.tip ? `<span class="tp">${x.tip}</span>` : ""}${x.sc ? `<span class="sc">${x.sc}</span>` : ""}</td>
     <td class="e"><span class="de" lang="de">${bold(x.de)}</span><span class="en">${x.en}</span></td>
   </tr>`;
@@ -340,7 +337,9 @@ function sheet() {
     </div>
     ${sayKey()}
   </div></header>
-  <div class="sheet no-fm no-tp" id="sh">${byTrack}</div>
+  <div class="sheet no-fm no-tp" id="sh">${byTrack}
+    <p class="sh-credit">Pronunciation respellings are derived from IPA taken from German Wiktionary (de.wiktionary.org), article by article, and modified. Used and shared under the Creative Commons Attribution-ShareAlike 4.0 licence: creativecommons.org/licenses/by-sa/4.0/</p>
+  </div>
   ${foot()}`;
   window.scrollTo(0, 0);
   const sh = $("#sh");
@@ -400,7 +399,8 @@ function grammarPage() {
 function foot() {
   return `<footer class="band"><div class="wrap">
     <p>* Article memory method: the Superhero Technique by SmarterGerman (<a href="https://smartergerman.com/blog/german-articles/">smartergerman.com</a>). The idea of linking der, die and das to a Superhero, a Queen and a Big Fat German Baby is theirs; every scene, sentence and explanation on this site is original. Their free mini-course explains the method properly and is worth a look.</p>
-    <p>Word scope follows the CEFR levels, checked against the public Goethe-Institut word lists. The blue / red / green article colours are a common German textbook convention.</p>
+    <p>Word scope follows the CEFR levels, checked against the public Goethe-Institut word lists. Those lists are consulted while choosing what to teach, never reproduced here. The blue / red / green article colours are a common German textbook convention.</p>
+    <p>Pronunciation: the IPA behind each respelling is taken from <a href="https://de.wiktionary.org">German Wiktionary</a> and modified, and is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>. The respellings derived from it carry the same licence.</p>
   </div></footer>`;
 }
 
