@@ -132,9 +132,9 @@ under `assets/` or `data/`.
 
 ## Credits
 
-- Article technique: the Superhero Technique by [SmarterGerman](https://smartergerman.com/blog/german-articles/). Every scene, sentence and story in this repo is original.
-- Word scope follows the CEFR levels, checked against the public Goethe-Institut word lists.
-- Pronunciation: IPA from [German Wiktionary](https://de.wiktionary.org), CC BY-SA 4.0.
+- Article technique: the Superhero Technique by [SmarterGerman](https://smartergerman.com/blog/german-articles/). The idea is theirs; every scene, sentence and story here is written for this repo.
+- Word scope follows the CEFR levels, checked against the public Goethe-Institut word lists. Those lists are consulted, not reproduced.
+- Pronunciation: IPA from [German Wiktionary](https://de.wiktionary.org), modified, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `data/pron.js` carries that licence rather than the repo's MIT; see [NOTICE](NOTICE).
 
 ## License
 

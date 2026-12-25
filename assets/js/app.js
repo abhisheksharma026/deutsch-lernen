@@ -28,7 +28,7 @@ const esc = s => String(s).replace(/"/g, "&quot;");
 const sayOf = x => (window.A1Say ? A1Say.say(x.w) : null);
 // One line telling the reader how to read the respelling. The sounds English
 // has no letter for keep their German letter rather than a false equivalent.
-const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure, <b>u</b> the u of put. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Every letter is spoken, including the k of <b lang="de">KNEE</b> for Knie. Length is not marked here: hover a word for its IPA, from <a href="https://de.wiktionary.org">German Wiktionary</a>.</p>`;
+const sayKey = () => `<p class="saykey">Pronunciation: <b>CAPS</b> is the stressed syllable. <b>kh</b> is the ch of Buch, <b>ch</b> the ch of ich, <b>y</b> the ei of mein, <b>zh</b> the s of measure, <b>u</b> the u of put. <b lang="de">ü</b> and <b lang="de">ö</b> keep their German sound. Every letter is spoken, including the k of <b lang="de">KNEE</b> for Knie. Length is not marked here: hover a word for its IPA, adapted from <a href="https://de.wiktionary.org">German Wiktionary</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>.</p>`;
 const sayLine = x => { const s = sayOf(x); return s ? `<div class="say" title="IPA ${esc(s.ipa)} \u2014 German Wiktionary">${s.say}</div>` : ""; };
 
 // Grammar notes for an example sentence, folded away behind a small (i).
@@ -394,7 +394,8 @@ function grammarPage() {
 function foot() {
   return `<footer class="band"><div class="wrap">
     <p>* Article memory method: the Superhero Technique by SmarterGerman (<a href="https://smartergerman.com/blog/german-articles/">smartergerman.com</a>). The idea of linking der, die and das to a Superhero, a Queen and a Big Fat German Baby is theirs; every scene, sentence and explanation on this site is original. Their free mini-course explains the method properly and is worth a look.</p>
-    <p>Word scope follows the CEFR levels, checked against the public Goethe-Institut word lists. The blue / red / green article colours are a common German textbook convention.</p>
+    <p>Word scope follows the CEFR levels, checked against the public Goethe-Institut word lists. Those lists are consulted while choosing what to teach, never reproduced here. The blue / red / green article colours are a common German textbook convention.</p>
+    <p>Pronunciation: the IPA behind each respelling is taken from <a href="https://de.wiktionary.org">German Wiktionary</a> and modified, and is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>. The respellings derived from it carry the same licence.</p>
   </div></footer>`;
 }
 

@@ -1,0 +1,63 @@
+Deutsch lernen -- third-party material and licences
+===================================================
+
+The code and the original teaching material in this repository are under the
+MIT licence in LICENSE. Two things in it are not mine, and are not under that
+licence. This file says what they are and on what terms they are here.
+
+
+1. Pronunciation data -- data/pron.js
+-------------------------------------
+The IPA transcriptions are taken from German Wiktionary, one article per word:
+
+    https://de.wiktionary.org/wiki/<word>
+
+Wiktionary text is licensed CC BY-SA 4.0:
+
+    https://creativecommons.org/licenses/by-sa/4.0/
+
+The material has been modified: the transcription is extracted from the
+German-language section alone, the surrounding article is dropped, and the
+respelling the site displays is derived from the IPA.
+
+Because that is an adaptation of CC BY-SA material, data/pron.js is licensed
+CC BY-SA 4.0 and not MIT. Anything you build from it carries the same terms:
+credit German Wiktionary, link the licence, state that it was changed, and
+share alike.
+
+The code that fetches it (scripts/pron.js) and the code that renders it
+(assets/js/say.js) are my own and stay MIT. The licence follows the data, not
+the program that reads it.
+
+
+2. The article technique -- the memory scenes
+---------------------------------------------
+The idea of learning der/die/das through three characters is the Superhero
+Technique, published by SmarterGerman:
+
+    https://smartergerman.com/blog/german-articles/
+
+A teaching method is not itself copyrightable, and SmarterGerman's own terms
+reserve their course content rather than the method. Nothing of theirs is
+reproduced here: every scene, sentence and story in this repository is written
+for it. The credit is given because the idea is theirs.
+
+
+3. What is deliberately NOT here
+--------------------------------
+The Goethe-Institut / OeSD B1 examination word list is not included, and no
+extracted copy of it is committed or served. Its imprint reserves the work and
+its parts, requires the publishers' prior written consent for any use beyond
+the statutory cases, and states that neither the work nor its parts may be
+stored or placed in a network without that consent.
+
+The published list is consulted while deciding which words to teach, which is
+ordinary reference use. The words of the German language are of course free;
+what the imprint protects is the selection, and no copy of that selection is
+distributed here.
+
+
+4. Fonts
+--------
+The page loads Figtree from Google Fonts at runtime. It is not redistributed
+in this repository. Figtree is licensed under the SIL Open Font License 1.1.
