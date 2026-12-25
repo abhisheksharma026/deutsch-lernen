@@ -83,8 +83,8 @@ list when it is not is worse than a missing one. A card is matched on the whole
 word it teaches, never on one token out of a phrase, so `er sei` is not the
 list's `er`. Grammar pattern cards are never matched.
 
-1278 of the site's 1863 words are on the list. The gap runs the other way too:
-2125 of the list's 3429 entries are not taught here at all, concentrated in the
+1281 of the site's 1863 words are on the list. The gap runs the other way too:
+2132 of the list's 3440 entries are not taught here at all, concentrated in the
 later levels.
 
 The extraction has to be read sceptically, because the layout gives no single
@@ -98,17 +98,42 @@ always starts an entry of its own. A hyphen is not enough on its own either:
 `irgendein` is a prefix entry followed by a headword, and what separates them is
 that the second line repeats the prefix. A bracket ending in a hyphen is part of
 the word rather than a note about it, so `(herunter-)laden` gives both
-`herunterladen` and `laden`. Getting this wrong is silent: an earlier
+`herunterladen` and `laden`, and `(E-)Mail` gives `E-Mail` and `Mail` -- a
+one-letter element keeps the hyphen, because that is how German writes it.
+When a line does break inside a word the hyphen the break leaves behind has to
+go, or `die Geschwindigkeits-` above `beschränkung` becomes the non-word
+`Geschwindigkeits-beschränkung` and the real spelling is nowhere in the list.
+What marks such a break is that the hyphen follows a letter and the next line
+opens in lower case, a German compound being one capitalised word; the list's
+plural notation (`der Zeitpunkt, -` above `e`) has a space before its hyphen,
+and a genuinely hyphenated word breaking at its own hyphen is followed by a
+capital, so neither loses it. Getting this wrong is silent: an earlier
 version lost `Fahrrad`, `Obst`, `Schrank`, `Treppe`, `Urlaub`, `kaufen` and
 `schlafen`, and every feminine form the list prints under its masculine pair.
 The list also puts its frequent thematic groups -- the numerals, weekdays,
 months, colours, countries, currencies and animals -- ahead of the alphabetical
 part, laid out as labelled groups and `1 = eins` tables rather than columns.
 Reading only the columns silently dropped every one of them, so those pages are
-parsed by their own rules. The run fails unless all 87 alphabetical pages are
-read, each gives at least 15 entries and each of its two columns at least five --
-a pooled count hides one column going missing -- the group pages give at least
-300 words, and every canary comes out.
+parsed by their own rules. A thematic entry runs to about three words, which is
+how prose is kept out, but the measurement tables spell their readings out at
+greater length -- `-1°C = ein Grad unter Null` -- so where a quantity stands on
+the left the nouns on the right are taken from it, which is what the list is
+publishing there. That is limited to rows whose left side is a quantity: in
+`der ICE = der Inter City Express` the right side glosses an abbreviation
+rather than publishing `Inter` and `Express` as words. The run fails unless all 87 alphabetical pages are
+read, each gives at least 15 entries and each of its two columns at least five
+headwords -- a pooled count hides one column going missing -- the group pages
+give at least 300 words, and every canary comes out. Those column counts are
+walked over the expected page range rather than over the pages that reported
+one, because a page can be read and still yield nothing: fill a column with
+`hat beschädigt` and every line is taken for a continuation and thrown away,
+leaving no tally to inspect and a page that would otherwise pass unexamined.
+`GOETHE_XML=<file>` reads an already converted copy of the PDF instead of
+downloading it, which is how these checks are tested: the saved markup is
+damaged on purpose -- a page removed, a column emptied or filled with
+continuations, the coordinates shifted -- and the run has to fail. Fifteen such
+cases are rejected; the extraction otherwise reproduces `data/goethe.js` byte
+for byte.
 
 Where an entry publishes two spellings of one word both are taken, whether it
 writes them with a slash (`chic/schick`, `das Müesli/Müsli, -`) or a comma
@@ -118,7 +143,11 @@ is principal parts, and for a noun the field after the headword is the plural
 unless a third field follows, which is where the plural then sits. Without that
 distinction the list gained `Bauten` from `der Bau, Bauten` and `soll` from
 `sollen, soll, sollte, hat gesollt`. Each alternative is normalised on its own,
-or `wieder/wieder-` yields the slash expression itself as a word.
+or `wieder/wieder-` yields the slash expression itself as a word. An article is
+never plural notation, so where the second field writes a form out in full with
+one -- `meist-, die meisten`, `das Datum, die Daten` -- that form is published
+too, and the phrase as written is kept beside it, because the list does
+sometimes hold the article as part of the word.
 
 A headword can be more than one word -- `als ob`, `ein bisschen`,
 `Bescheid sagen`, `wie viel(e)`, where a bracket marks an optional ending and

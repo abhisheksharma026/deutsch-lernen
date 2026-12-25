@@ -97,6 +97,8 @@
     sollte: "sollen", sollten: "sollen", solltest: "sollen", solltet: "sollen"
   };
   const UMLAUT = { "können": 1, "müssen": 1, "dürfen": 1 };
+  const MODALS = {};
+  for (const k in MODAL_PRAET) MODALS[MODAL_PRAET[k]] = 1;
   // sollte and wollte are also the Konjunktiv II -- "Warum sollte er lügen?" is
   // not a past tense -- and nothing in a single sentence tells the two apart, so
   // they get no tense note at all.
@@ -165,7 +167,18 @@
   const HABEN = ["habe", "hast", "hat", "haben", "habt"];
   const SEIN = ["bin", "bist", "ist", "sind", "seid"];
   const WERDEN = ["werde", "wirst", "wird", "werden", "werdet", "wurde", "wurden"];
-  const KONJ = { würde: "werden", würdest: "werden", würden: "werden", hätte: "haben", hätten: "haben", wäre: "sein", wären: "sein", könnte: "können", könnten: "können", müsste: "müssen", dürfte: "dürfen" };
+  // Every person, not just the ones that happen to look distinctive. A gap here
+  // is not merely a missing note: könntest ends in -test over a stem whose stem
+  // plus -en is a verb the cards teach, so a missing entry let it be read as a
+  // Präteritum and explained as "the stem plus -te", when the Präteritum of
+  // können is konnte and könntest is the Konjunktiv II.
+  const KONJ = {};
+  "werden würde|haben hätte|sein wäre|können könnte|müssen müsste|dürfen dürfte|wissen wüsste"
+    .split("|").forEach(function (pair) {
+      const parts = pair.split(" "), inf = parts[0], st = parts[1];
+      [st, st + "st", st.replace(/e$/, "en"), st.replace(/e$/, "et")].forEach(function (f) { KONJ[f] = inf; });
+    });
+  KONJ["wärst"] = "sein";   // sein also drops the -e: wärst beside wärest
   // only the conjunctions that cannot also be a preposition or an adverb
   const SUB = { weil: "because", dass: "that", obwohl: "although", damit: "so that", ob: "whether", bevor: "before", nachdem: "after", sobald: "as soon as", solange: "as long as", falls: "in case", wenn: "if, or whenever" };
   const WFRAGE = ["wie", "was", "wo", "wohin", "woher", "wann", "warum", "wieso", "weshalb", "wer", "wen", "wem", "wessen", "welche", "welcher", "welches", "welchen", "welchem", "wofür", "womit", "worauf", "worüber", "woran", "wovon"];
@@ -353,6 +366,11 @@
       }
       if (!inf) break;
       if (AMBIG[w]) break;                  // sollte is as likely to be the Konjunktiv II
+      // A modal has exactly six Präteritum stems, and they are the keys of
+      // MODAL_PRAET. Any other form built on a modal is the Konjunktiv II --
+      // könntest, müssten, dürfte -- so it gets no past-tense note, whatever
+      // the -te ending suggests.
+      if (MODALS[inf] && !MODAL_PRAET[w]) break;
       let note;
       if (MODAL_PRAET[w]) {
         // mögen is the one modal whose consonant changes as well: mochte, not mogte.

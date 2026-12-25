@@ -52,6 +52,18 @@ const PAGE = /<page number="(\d+)"[^>]*>([\s\S]*?)<\/page>/g;
 // Unicode-aware: the list holds Café and other borrowed spellings.
 const ART = /^(?:der|die|das)(?:\/(?:der|die|das))?\s+(\p{Lu}[\p{L}\p{M}\-\/]*)/u;
 
+// "(herunter-)laden" and "(E-)Mail" publish two words at once: the whole word
+// and its second element on its own. A one-letter first element keeps the
+// hyphen, because that is how German writes it -- E-Mail, U-Bahn -- while a
+// word-length one is simply joined on: herunterladen.
+const OPTIONAL = /\((\p{L}[\p{L}\p{M}]*)-\)(\p{L}[\p{L}\p{M}-]*)/u;
+function optional(text) {
+  const m = String(text).match(OPTIONAL);
+  if (!m) return null;
+  const join = m[1].length === 1 ? m[1] + "-" + m[2] : m[1] + m[2];
+  return [join.toLowerCase(), m[2].toLowerCase()];
+}
+
 function column(left) {
   for (let i = 0; i < COLUMNS.length; i++) if (left >= COLUMNS[i][0] && left <= COLUMNS[i][1]) return i;
   return -1;
@@ -125,7 +137,17 @@ function entries(xml) {
         if (cur) out.push({ page: num, col: pc, text: cur });
         cur = txt;
       } else {
-        cur += (cur.endsWith("-") ? "" : " ") + txt;
+        // A line can break inside a word, and the break leaves a hyphen behind:
+        // "die Geschwindigkeits-" / "beschränkung" is one word, not a
+        // hyphenated one. What marks such a break is that the hyphen follows a
+        // letter and the line below opens in lower case, because a German
+        // compound is written as one capitalised word. The list's plural
+        // notation -- "der Zeitpunkt, -" / "e" -- has a space before the
+        // hyphen, and a genuine hyphenated word breaking at its own hyphen is
+        // followed by a capital, so neither loses it.
+        const broken = /\p{L}-$/u.test(cur) && /^\p{Ll}/u.test(txt);
+        if (broken) cur = cur.slice(0, -1) + txt;
+        else cur += (cur.endsWith("-") ? "" : " ") + txt;
       }
       pc = c; pt = top;
     }
@@ -161,7 +183,27 @@ function groupLemmas(xml) {
       const t = m[3].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
       if (!t || GROUP_FURNITURE[t] || /^\d+\.\d/.test(t)) continue;
       if (t === t.toUpperCase() && t.length > 3) continue;      // a section heading
-      for (const side of t.split("=")) {
+      const sides = t.split("=");
+      // A measurement row spells out what its left side writes in symbols:
+      // "-1°C = ein Grad unter Null", "1 kg = ein Kilo(gramm)". The reading is
+      // longer than the three words a thematic entry runs to, so the words
+      // themselves are taken from it: the nouns it names, which is what the
+      // list is publishing here. A row whose left side is a word is not one of
+      // these: a quantity is what stands on the left, whereas the abbreviation
+      // list says "der ICE = der Inter City Express", and the words on its right
+      // are a gloss of the abbreviation, not entries of their own.
+      const measured = /[\d\u00bc-\u00be\u2150-\u215e]/.test(sides[0]) && !/\p{L}{3}/u.test(sides[0]);
+      if (sides.length > 1 && measured) {
+        for (const side of sides.slice(1)) {
+          for (const tok of side.split(/[^\p{L}\p{M}()-]+/u)) {
+            const o = optional(tok);
+            if (o) { out.add(o[0]); out.add(o[1]); continue; }
+            const w = tok.replace(/[()]/g, "");
+            if (/^\p{Lu}\p{L}{2,}$/u.test(w)) out.add(w.toLowerCase());
+          }
+        }
+      }
+      for (const side of sides) {
         // "der Januar (D, CH); A: der Jänner" is two entries on one line
         // Empty fragments would otherwise push a real entry into second place and
         // get it rejected: "bzw.  =   beziehungsweise".
@@ -170,6 +212,10 @@ function groupLemmas(xml) {
           frag = frag.trim();
           if (!frag || frag.endsWith(".")) return;              // a sentence, not an entry
           for (let piece of frag.split("/")) {
+            // "(E-)Mail" is a word with an optional first element, not an
+            // annotation in brackets, so it is read before brackets are dropped.
+            const o = optional(piece);
+            if (o) { out.add(o[0]); out.add(o[1]); }
             piece = piece.replace(/\([^)]*\)/g, "").trim()
               .replace(POINTER, "").trim()                     // "A: der Jänner"
               .replace(/^[^\p{L}]+/u, "").trim();
@@ -215,9 +261,9 @@ function lemmas(xml) {
     if (!e || POINTER.test(e) || /:$/.test(e)) continue;
     // A leading bracket whose contents end in a hyphen is part of the word, not an
     // annotation: "(herunter-)laden" is herunterladen, and also laden on its own.
-    const comp = e.replace(/^(?:der|die|das)(?:\/(?:der|die|das))?\s+/, "")
-      .match(/^\((\p{L}[\p{L}\p{M}]*)-\)(\p{L}[\p{L}\p{M}-]*)/u);
-    if (comp) { out.add((comp[1] + comp[2]).toLowerCase()); out.add(comp[2].toLowerCase()); }
+    const bare0 = e.replace(/^(?:der|die|das)(?:\/(?:der|die|das))?\s+/, "");
+    const comp = /^\(/.test(bare0) ? optional(bare0) : null;
+    if (comp) { out.add(comp[0]); out.add(comp[1]); }
     // Otherwise a leading bracket is an annotation, never the word: "(sich) zwingen",
     // "(sich etwas) kaufen", "(D, A) das Obst".
     for (let n = 0; n < 3; n++) {
@@ -282,6 +328,14 @@ function lemmas(xml) {
     // "der Friede, Frieden, -".
     const principal = /\b(?:hat|ist|haben|sind)\b/.test(e);
     const room = a ? fields.length > 2 : fields.length === 2;
+    // The list also writes a second form out in full with its own article:
+    // "meist-, die meisten", "das Datum, die Daten", "Golf, das Golfspiel". An
+    // article is never plural notation, so this field is a published word.
+    const spelt = (fields[1] || "").trim().match(/^(?:der|die|das)\s+(\p{L}[\p{L}\p{M}-]*)$/u);
+    if (!principal && spelt && spelt[1].length >= 3) {
+      out.add(spelt[1].toLowerCase());
+      out.add(fields[1].trim().toLowerCase());
+    }
     if (!principal && room) {
       const v = (fields[1] || "").trim().match(/^(\p{L}[\p{L}\p{M}-]*)$/u);
       if (v && v[1].length >= 3) {
@@ -298,12 +352,21 @@ function lemmas(xml) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "goethe-"));
   try {
     const pdf = path.join(tmp, "b1.pdf"), xml = path.join(tmp, "b1.xml");
-    const res = await fetch(URL, { headers: { "User-Agent": UA } });
-    if (!res.ok) throw new Error(`${URL} returned ${res.status}`);
-    fs.writeFileSync(pdf, Buffer.from(await res.arrayBuffer()));
-    execFileSync("pdftohtml", ["-xml", "-i", "-nodrm", pdf, xml], { stdio: "ignore" });
-
-    const raw = fs.readFileSync(xml, "utf8");
+    // GOETHE_XML names an already converted copy of the same PDF. It is how the
+    // invariants below are tested: a saved conversion can be damaged on purpose
+    // -- a page removed, a column emptied -- and the run must then fail. It
+    // changes where the markup is read from and nothing else; every check still
+    // runs, and a normal run downloads the published PDF.
+    let raw;
+    if (process.env.GOETHE_XML) {
+      raw = fs.readFileSync(process.env.GOETHE_XML, "utf8");
+    } else {
+      const res = await fetch(URL, { headers: { "User-Agent": UA } });
+      if (!res.ok) throw new Error(`${URL} returned ${res.status}`);
+      fs.writeFileSync(pdf, Buffer.from(await res.arrayBuffer()));
+      execFileSync("pdftohtml", ["-xml", "-i", "-nodrm", pdf, xml], { stdio: "ignore" });
+      raw = fs.readFileSync(xml, "utf8");
+    }
     const words = lemmas(raw);
     const grouped = groupLemmas(raw);
     if (grouped.size < 300) throw new Error(`the thematic group pages gave only ${grouped.size} words`);
@@ -326,9 +389,14 @@ function lemmas(xml) {
     }
     const thin = [...perPage].filter(([, n]) => n < MIN_PER_PAGE).map(([p, n]) => `${p} gave ${n}`);
     if (thin.length) throw new Error(`a page read almost nothing, so the columns have moved: ${thin.join("; ")}`);
+    // Walk the expected pages rather than the pages that reported, or a page
+    // that gave nothing at all is never looked at: a column of continuation
+    // lines -- "hat beschädigt" -- is read and then rejected, so it leaves no
+    // tally behind, and a page damaged that way would pass unexamined.
     const lost = [];
-    for (const [pg, cols] of perColumn) {
-      cols.forEach((n, i) => { if (n < MIN_PER_COLUMN) lost.push(`page ${pg} column ${i + 1} gave ${n} rows`); });
+    for (let pg = PAGES[0]; pg <= PAGES[1]; pg++) {
+      const cols = perColumn.get(pg) || COLUMNS.map(() => 0);
+      cols.forEach((n, i) => { if (n < MIN_PER_COLUMN) lost.push(`page ${pg} column ${i + 1} gave ${n} headwords`); });
     }
     if (lost.length) throw new Error(`a headword column is missing or has moved: ${lost.join("; ")}`);
 
