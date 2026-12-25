@@ -42,6 +42,11 @@
       var p = clean(parts[i]);
       if (!p) continue;
       var g = [p];
+      // The list sometimes publishes the article as part of the word -- page 63
+      // has "meist-, die meisten" -- so the phrase as written is tried too, not
+      // only the form with the article taken off.
+      var raw = String(parts[i] || "").trim().toLowerCase();
+      if (raw && raw !== p) g.push(raw);
       // a verb card may name the preposition it governs
       var toks = p.split(/\s+/);
       if (toks.length === 2 && /\bverb/i.test(ty) && VPREP.indexOf(toks[1]) >= 0) g.push(toks[0]);
