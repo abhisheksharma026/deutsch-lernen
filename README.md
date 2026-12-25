@@ -60,139 +60,6 @@ To refresh it after adding a batch:
 node scripts/pron.js
 ```
 
-## The exam word list
-
-The Goethe-Institut publishes the word list its B1 examination draws on.
-`scripts/goethe.js` fetches it and writes `data/goethe.js`;
-`assets/js/goethe.js` matches a card to it, allowing for the card being written
-differently (`sich beschweren` against the list's `beschweren`).
-
-A word on the list carries a small `B1 list` marker, each batch page can be
-filtered down to those words, and review mode favours them.
-
-Two things it does not claim. **It is membership, not level**: the list is
-cumulative over A1 to B1 and does not say where a word enters, and the separate
-A1 and A2 lists are laid out in a way this extraction could not read reliably,
-so no level is shown. **It is not the same as examinable**: Goethe says plainly
-that its examination texts also use words that are not on the list, and that
-some derivable vocabulary is left off on purpose. A marker means the published
-list holds that spelling, which is the best published signal there is.
-
-The matcher errs towards saying no, because a marker claiming a word is on the
-list when it is not is worse than a missing one. A card is matched on the whole
-word it teaches, never on one token out of a phrase, so `er sei` is not the
-list's `er`. Grammar pattern cards are never matched.
-
-1281 of the site's 1863 words are on the list. The gap runs the other way too:
-2132 of the list's 3440 entries are not taught here at all, concentrated in the
-later levels.
-
-The extraction has to be read sceptically, because the layout gives no single
-signal for where one entry ends. Two entries can sit one line apart
-(`der Arzt, ¨-e` above `die Ärztin, -nen`) exactly as closely as a wrapped one
-(`atmen, atmet, atmete,` above `hat geatmet`), so a line joins the one above
-only when that line visibly broke off -- on a comma, a hyphen, an open bracket,
-an auxiliary, an arrow or a colon -- and an article plus a capitalised noun
-always starts an entry of its own. A hyphen is not enough on its own either:
-`Anruf-` above `beantworter` is one word split in two, while `irgend-` above
-`irgendein` is a prefix entry followed by a headword, and what separates them is
-that the second line repeats the prefix. A bracket ending in a hyphen is part of
-the word rather than a note about it, so `(herunter-)laden` gives both
-`herunterladen` and `laden`, and `(E-)Mail` gives `E-Mail` and `Mail` -- a
-one-letter element keeps the hyphen, because that is how German writes it.
-When a line does break inside a word the hyphen the break leaves behind has to
-go, or `die Geschwindigkeits-` above `beschränkung` becomes the non-word
-`Geschwindigkeits-beschränkung` and the real spelling is nowhere in the list.
-What marks such a break is that the hyphen follows a letter and the next line
-opens in lower case, a German compound being one capitalised word; the list's
-plural notation (`der Zeitpunkt, -` above `e`) has a space before its hyphen,
-and a genuinely hyphenated word breaking at its own hyphen is followed by a
-capital, so neither loses it. Getting this wrong is silent: an earlier
-version lost `Fahrrad`, `Obst`, `Schrank`, `Treppe`, `Urlaub`, `kaufen` and
-`schlafen`, and every feminine form the list prints under its masculine pair.
-The list also puts its frequent thematic groups -- the numerals, weekdays,
-months, colours, countries, currencies and animals -- ahead of the alphabetical
-part, laid out as labelled groups and `1 = eins` tables rather than columns.
-Reading only the columns silently dropped every one of them, so those pages are
-parsed by their own rules. A thematic entry runs to about three words, which is
-how prose is kept out, but the measurement tables spell their readings out at
-greater length -- `-1°C = ein Grad unter Null` -- so where a quantity stands on
-the left the nouns on the right are taken from it, which is what the list is
-publishing there. That is limited to rows whose left side is a quantity: in
-`der ICE = der Inter City Express` the right side glosses an abbreviation
-rather than publishing `Inter` and `Express` as words. The run fails unless all 87 alphabetical pages are
-read, each gives at least 15 entries and each of its two columns at least five
-headwords -- a pooled count hides one column going missing -- the group pages
-give at least 300 words, and every canary comes out. Those column counts are
-walked over the expected page range rather than over the pages that reported
-one, because a page can be read and still yield nothing: fill a column with
-`hat beschädigt` and every line is taken for a continuation and thrown away,
-leaving no tally to inspect and a page that would otherwise pass unexamined.
-`GOETHE_XML=<file>` reads an already converted copy of the PDF instead of
-downloading it, which is how these checks are tested: the saved markup is
-damaged on purpose -- a page removed, a column emptied or filled with
-continuations, the coordinates shifted -- and the run has to fail. Fifteen such
-cases are rejected; the extraction otherwise reproduces `data/goethe.js` byte
-for byte.
-
-Where an entry publishes two spellings of one word both are taken, whether it
-writes them with a slash (`chic/schick`, `das Müesli/Müsli, -`) or a comma
-(`drin, drinnen`, `der Friede, Frieden, -`). A verb's principal parts and the
-plural are not spellings, so they are left out: a row that reaches an auxiliary
-is principal parts, and for a noun the field after the headword is the plural
-unless a third field follows, which is where the plural then sits. Without that
-distinction the list gained `Bauten` from `der Bau, Bauten` and `soll` from
-`sollen, soll, sollte, hat gesollt`. Each alternative is normalised on its own,
-or `wieder/wieder-` yields the slash expression itself as a word. An article is
-never plural notation, so where the second field writes a form out in full with
-one -- `meist-, die meisten`, `das Datum, die Daten` -- that form is published
-too, and the phrase as written is kept beside it, because the list does
-sometimes hold the article as part of the word.
-
-A headword can be more than one word -- `als ob`, `ein bisschen`,
-`Bescheid sagen`, `wie viel(e)`, where a bracket marks an optional ending and
-both forms are taken. Nothing on this list begins with an auxiliary, so a line
-that does is the tail of a verb's principal parts, not an entry.
-
-What this still gets wrong, in both directions. The instruction section prints
-its headwords beside whole example sentences, and a few words of that prose come
-through as though they were entries -- `passende` and `telefone` among them.
-In the other direction, where the list abbreviates a compound alternative
-(`die Zahncreme/-pasta`) the second form is dropped rather than guessed at,
-because nothing in the text says where `Zahn` ends and `creme` begins, so
-`Zahnpasta` is missing. Both are harmless here only because no card teaches
-those forms, which is checked rather than assumed.
-
-A card marks only when the list holds **every** word it teaches, so
-`laut / zufolge` is not marked on the strength of `laut`: `zufolge` is not on
-the list, and the marker sits on the whole card.
-
-```
-node scripts/goethe.js     # needs pdftohtml (brew install poppler)
-```
-
-## Review mode
-
-`#review` builds a finite session out of the words you have already met. A word
-comes back a different way each time you see it, so you are recalling rather
-than recognising:
-
-| Seen | Drill |
-|---|---|
-| never | the article, choosing between the Superhero, the Queen and the Big Fat Baby |
-| once | the meaning, four options, with the example sentence for context |
-| a few times | the example sentence with the word taken out, four options |
-| often | writing the word from its meaning |
-
-Every drill marks itself, so there is nothing to self-assess: right schedules
-the card as Good, wrong as Again. Scheduling is SM-2 in `assets/js/srs.js`, and
-the interval each grade will give is printed on the button before you press it.
-Get the article wrong and the scene for that noun appears, which is the moment
-it sticks.
-
-Session state lives under its own `localStorage` key, so the per-batch ticks on
-the batch pages are untouched.
-
 ## Grammar notes
 
 `assets/js/grammar.js` works out why a given example sentence is built the way
@@ -222,10 +89,8 @@ assets/js/review.js  the flashcard session
 assets/js/srs.js     spaced repetition scheduling
 assets/js/grammar.js grammar rules and the notes on each sentence
 assets/js/say.js     IPA to an English-readable respelling
-assets/js/goethe.js  matches a card to the Goethe exam word list
 data/catalog.js      levels and batch titles
 data/pron.js         generated: IPA per word, from German Wiktionary
-data/goethe.js       generated: the Goethe B1 word list
 data/<batch>.js      words and story for one batch
 ```
 
@@ -270,7 +135,6 @@ under `assets/` or `data/`.
 - Article technique: the Superhero Technique by [SmarterGerman](https://smartergerman.com/blog/german-articles/). Every scene, sentence and story in this repo is original.
 - Word scope follows the CEFR levels, checked against the public Goethe-Institut word lists.
 - Pronunciation: IPA from [German Wiktionary](https://de.wiktionary.org), CC BY-SA 4.0.
-- The B1 examination word list published by the [Goethe-Institut](https://www.goethe.de), used to mark which words the list holds.
 
 ## License
 
